@@ -1,8 +1,32 @@
+import { useState } from 'react'
+import { HistoryList } from '@/components/HistoryList'
+import { Modal } from '@/components/Modal'
+import { VerdictRecord } from '@/components/VerdictRecord'
+import { useHistory, type HistoryEntry } from '@/history'
+import type { InspectionRecord } from '@/inspection'
+
+/** The Inspection record of an entry, without the Operator. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const toRecord = ({ operator, ...record }: HistoryEntry): InspectionRecord => record
+
 export function History() {
+  const { state, reload } = useHistory()
+  const [open, setOpen] = useState<HistoryEntry>()
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">History</h1>
-      <p className="text-muted">No Inspections yet.</p>
+      <HistoryList state={state} onOpen={setOpen} onRetry={reload} />
+      <Modal
+        title="Inspection record"
+        description={open && `Operator: ${open.operator}`}
+        open={open !== undefined}
+        onOpenChange={(next) => {
+          if (!next) setOpen(undefined)
+        }}
+      >
+        {open && <VerdictRecord record={toRecord(open)} />}
+      </Modal>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import {
   type InspectionRecord,
 } from '@/inspection'
 import { cn } from '@/lib/cn'
+import { downloadJson } from '@/lib/download'
 import { Button } from './Button'
 
 export type VerdictRecordProps = {
@@ -17,21 +18,11 @@ export type VerdictRecordProps = {
   className?: string
 }
 
-function download(json: string, fileName: string) {
-  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  link.click()
-  // Revoke later: an immediate revoke can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(url), 0)
-}
-
 /**
  * Shows the Verdict of one Inspection and its Inspection record.
  * Color is never the only signal: an icon and text carry each meaning.
  */
-export function VerdictRecord({ record, onExport = download, className }: VerdictRecordProps) {
+export function VerdictRecord({ record, onExport = downloadJson, className }: VerdictRecordProps) {
   const headingId = useId()
   const hotDog = record.verdict === 'Hot Dog'
   const low = isLowConfidence(record.confidence)

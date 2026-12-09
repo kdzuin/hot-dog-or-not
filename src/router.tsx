@@ -5,6 +5,7 @@ import { History } from './pages/History'
 import { Inspect } from './pages/Inspect'
 import { Layout } from './pages/Layout'
 import { NotFound } from './pages/NotFound'
+import { Verify } from './pages/Verify'
 
 export const router = createBrowserRouter([
   {
@@ -13,6 +14,7 @@ export const router = createBrowserRouter([
       { index: true, Component: Inspect },
       { path: 'history', Component: History },
       { path: 'audit-log', Component: AuditLog },
+      { path: 'verify/:inspectionId?', Component: Verify },
       { path: 'capture/:sessionId', Component: Capture },
       { path: '*', Component: NotFound },
     ],

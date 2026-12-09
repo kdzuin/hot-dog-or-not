@@ -7,7 +7,7 @@ import { Drawer } from './Drawer'
 const meta = preview.meta({
   component: Drawer,
   args: {
-    title: 'Tessera Inspection',
+    title: 'Hot Dog Inspection',
     trigger: (
       <Button variant="ghost" size="sm" aria-label="Open navigation">
         <Menu aria-hidden className="size-5" />
@@ -27,7 +27,7 @@ export const OpensAndCloses = meta.story({
     const trigger = canvas.getByRole('button', { name: 'Open navigation' })
     await userEvent.click(trigger)
     // The drawer is portalled outside the story canvas
-    const dialog = await screen.findByRole('dialog', { name: 'Tessera Inspection' })
+    const dialog = await screen.findByRole('dialog', { name: 'Hot Dog Inspection' })
     await waitFor(() => expect(dialog).toBeVisible())
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())

@@ -17,7 +17,7 @@ export type AppNavProps = {
   className?: string
 }
 
-const itemClass = 'flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm'
+const itemClass = 'flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm'
 
 export function AppNav({ items, onNavigate, className }: AppNavProps) {
   return (
@@ -40,8 +40,8 @@ export function AppNav({ items, onNavigate, className }: AppNavProps) {
                   cn(
                     itemClass,
                     isActive
-                      ? 'bg-foreground/5 font-semibold'
-                      : 'text-muted hover:bg-foreground/5 hover:text-foreground',
+                      ? 'bg-foreground/10 font-semibold text-foreground'
+                      : 'text-foreground/70 hover:bg-foreground/5 hover:text-foreground',
                   )
                 }
               >

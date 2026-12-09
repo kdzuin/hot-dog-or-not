@@ -48,13 +48,14 @@ export function Verify() {
   }, [verifier, inspectionId, key])
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">Verify</h1>
-        <p className="text-muted">
-          Enter an Inspection ID to check that its Inspection record is genuine.
+        <p className="text-sm text-muted">
+          Enter an Inspection ID to confirm that its Inspection record is genuine. This check is
+          intended for clients and auditors who received a Verdict from this application.
         </p>
-      </div>
+      </header>
       <InspectionIdForm
         key={rawId}
         defaultValue={rawId ?? ''}

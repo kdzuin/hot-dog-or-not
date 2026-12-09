@@ -15,7 +15,13 @@ export function History() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">History</h1>
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold">History</h1>
+        <p className="text-sm text-muted">
+          All completed Inspections with their Verdicts, most recent first. Open an entry to view
+          its full Inspection record, including the Inspection ID for independent verification.
+        </p>
+      </header>
       <HistoryList state={state} onOpen={setOpen} onRetry={reload} />
       <Modal
         title="Inspection record"

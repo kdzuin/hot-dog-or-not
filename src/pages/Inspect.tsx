@@ -63,8 +63,14 @@ export function Inspect() {
   const choosing = status === 'idle' || status === 'selected'
 
   return (
-    <div className="flex max-w-xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Inspect</h1>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold">Hot Dog or Not Inspection</h1>
+        <p className="text-sm text-muted">
+          Submit an Image to obtain a Verdict, Hot Dog or Not Hot Dog, with its Confidence. Each
+          Inspection produces a traceable Inspection record for independent verification.
+        </p>
+      </header>
       {/* The input stays mounted while the Handover modal is open, so the modal can close itself. */}
       {(choosing || handoverOpen) && (
         <>
@@ -77,7 +83,12 @@ export function Inspect() {
               setHandoverOpen(open)
               if (!open) handover.cancel()
             }}
-            trigger={<Button variant="secondary">Use phone camera</Button>}
+            // On a small screen the Operator already holds the phone: no Handover.
+            trigger={
+              <Button variant="secondary" className="hidden md:inline-flex">
+                Use phone camera
+              </Button>
+            }
           >
             <HandoverPanel
               state={handover.state}

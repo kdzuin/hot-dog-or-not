@@ -33,11 +33,7 @@ export function InspectionOutcome({
     )
   }
 
-  const inspectAnother = (
-    <Button variant="brand" onClick={onReset}>
-      Inspect another
-    </Button>
-  )
+  const inspectAnother = <Button onClick={onReset}>Inspect another</Button>
 
   if (state.status === 'verdict') {
     return (

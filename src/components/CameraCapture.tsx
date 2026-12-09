@@ -90,7 +90,6 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
           <>
             {failed ? (
               <Button
-                variant="brand"
                 size="lg"
                 onClick={() => void sender.retry()}
                 start={<RotateCw aria-hidden />}
@@ -99,7 +98,6 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
               </Button>
             ) : (
               <Button
-                variant="brand"
                 size="lg"
                 disabled={sending}
                 onClick={() => void sender.send(photo.file)}
@@ -119,7 +117,7 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
             </Button>
           </>
         ) : (
-          <Button variant="brand" size="lg" onClick={open} start={<Camera aria-hidden />}>
+          <Button size="lg" onClick={open} start={<Camera aria-hidden />}>
             Take photo
           </Button>
         )}

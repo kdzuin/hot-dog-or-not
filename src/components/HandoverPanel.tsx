@@ -35,9 +35,7 @@ export function HandoverPanel({ state, onOpen, onCancel, className }: HandoverPa
       <div className={cn('flex flex-col items-center gap-4 text-center', className)}>
         <Smartphone aria-hidden className="size-10 text-muted" />
         <p>Take the photo with your phone camera.</p>
-        <Button variant="brand" onClick={onOpen}>
-          Show QR code
-        </Button>
+        <Button onClick={onOpen}>Show QR code</Button>
       </div>
     )
   }

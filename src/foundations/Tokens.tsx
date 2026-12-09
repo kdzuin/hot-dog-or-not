@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX, TriangleAlert } from 'lucide-react'
 
 const groups = {
-  Neutrals: ['surface', 'panel', 'foreground', 'muted', 'border', 'accent', 'accent-fg'],
+  Neutrals: ['surface', 'panel', 'sidebar', 'foreground', 'muted', 'border', 'accent', 'accent-fg'],
   Brand: ['brand', 'brand-fg'],
   Actions: ['danger', 'danger-fg'],
   Semantics: ['hotdog', 'nothotdog', 'low-confidence', 'error'],

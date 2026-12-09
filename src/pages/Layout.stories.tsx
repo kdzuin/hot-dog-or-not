@@ -1,6 +1,6 @@
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { expect, screen, waitFor } from 'storybook/test'
+import { expect, screen, waitFor, within } from 'storybook/test'
 import preview from '../../.storybook/preview'
 import { AuditLog } from './AuditLog'
 import { History } from './History'
@@ -65,8 +65,9 @@ export const MobileDrawerOpen = meta.story({
   globals: mobile,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open navigation' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Tessera Inspection' })
+    const dialog = await screen.findByRole('dialog', { name: 'Hot Dog Inspection' })
     await waitFor(() => expect(dialog).toBeVisible())
+    await expect(within(dialog).getByRole('button', { name: 'Settings' })).toBeVisible()
   },
 })
 
@@ -75,7 +76,7 @@ export const MobileDrawerNavigates = meta.story({
   globals: mobile,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open navigation' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Tessera Inspection' })
+    const dialog = await screen.findByRole('dialog', { name: 'Hot Dog Inspection' })
     const history = await waitFor(() => {
       const link = dialog.querySelector<HTMLAnchorElement>('a[href="/history"]')
       expect(link).not.toBeNull()

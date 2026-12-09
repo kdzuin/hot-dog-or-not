@@ -13,6 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
+    "deploy:app": "vercel deploy --prod",
+    "deploy:storybook": "vercel deploy --prod --local-config vercel.storybook.json",
     "prepare": "husky"
   },
   "dependencies": {

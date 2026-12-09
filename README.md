@@ -1,13 +1,115 @@
 # Hot Dog or Not
 
+An Operator submits an Image. The Classifier decides if the Image shows a hot dog. The app shows the Verdict and its Confidence. The terms are in [GLOSSARY.md](GLOSSARY.md).
+
 React, TypeScript, Vite, Tailwind v4, Base UI, React Router, Storybook.
 
-Colors are tokens in `src/index.css`. Each token holds its light and dark value.
+## Develop
 
 ```sh
 nvm use
+pnpm install
 pnpm dev         # app on :5173
 pnpm storybook   # Storybook on :6006
-pnpm test        # story tests in Chromium
+pnpm test        # tests and story tests in Chromium
+pnpm typecheck
 pnpm build
 ```
+
+## Architecture
+
+```
+src/
+  classifier/   Classifier interface (types.ts) and the mock (mock.ts)
+  inspection/   Inspection state machine (machine.ts) and the useInspection hook
+  components/   UI components, each with stories
+  pages/        Route pages: Layout, Home, Details, NotFound
+  foundations/  Design token stories
+  lib/          cn() and theme helpers
+  router.tsx    Routes
+  index.css     Design tokens. Each token holds its light and dark value.
+```
+
+The flow of one Inspection:
+
+1. A page calls `useInspection()`.
+2. The hook creates one Inspection state machine. The machine gets a `Classifier` as a dependency.
+3. The machine calls `classifier.classify(image, { signal })`.
+4. The Classifier resolves with a `Classification` (Verdict, Confidence, Classifier version), or rejects with a `ClassifierError`.
+5. The machine goes to a Verdict state or to an Error state. The page renders that state.
+
+The UI and the machine know only the `Classifier` interface. They do not know the mock.
+
+## Mock Classifier
+
+The MVP uses a mock. It is deterministic: the same Image always gets the same Verdict. URL parameters control it:
+
+| Parameter                       | Effect                                       |
+| ------------------------------- | -------------------------------------------- |
+| `?verdict=hot-dog\|not-hot-dog` | Force the Verdict.                           |
+| `?latency=<ms>`                 | Set the delay. The default is 1200 ms.       |
+| `?fail=1`                       | Reject every Inspection with code `failure`. |
+
+## Replace the mock Classifier
+
+1. Write a module that implements `Classifier` from `src/classifier/types.ts`:
+
+   ```ts
+   import { ClassifierError, type Classifier } from '@/classifier'
+
+   export function createHttpClassifier(endpoint: string): Classifier {
+     const version = 'http-1.0.0'
+     return {
+       version,
+       async classify(image, options) {
+         let response: Response
+         try {
+           response = await fetch(endpoint, {
+             method: 'POST',
+             body: image,
+             signal: options?.signal,
+           })
+         } catch (error) {
+           if (options?.signal?.aborted)
+             throw new ClassifierError('aborted', 'The Inspection was cancelled.')
+           throw new ClassifierError('failure', String(error))
+         }
+         if (!response.ok) throw new ClassifierError('failure', `HTTP ${response.status}`)
+         const { verdict, confidence } = await response.json()
+         return { verdict, confidence, classifierVersion: version }
+       },
+     }
+   }
+   ```
+
+2. Keep the contract:
+   - Resolve with a `verdict` of `'Hot Dog'` or `'Not Hot Dog'` only. There is no third value.
+   - Give `confidence` between 0 and 1.
+   - Reject only with `ClassifierError`. Use code `aborted` when the signal aborts, and `failure` for all other problems.
+3. Pass it to the hook: `useInspection({ classifier: createHttpClassifier(url) })`. To change the default for all pages, change the fallback in `src/inspection/useInspection.ts`.
+4. Test the new Classifier as `src/classifier/mock.test.ts` tests the mock.
+
+## Deploy
+
+Two Vercel projects deploy from this repo:
+
+| Target    | Config                  | Output             |
+| --------- | ----------------------- | ------------------ |
+| App       | `vercel.json`           | `dist`             |
+| Storybook | `vercel.storybook.json` | `storybook-static` |
+
+Vercel detects Vite for the app. `vercel.json` rewrites all paths to `index.html`, so client routes work on reload. Static files take priority over the rewrite, so the rewrite does not break Storybook.
+
+Deploy from the CLI:
+
+```sh
+vercel login
+vercel link --project hot-dog-or-not           # once, for the app
+pnpm deploy:app
+vercel link --project hot-dog-or-not-storybook # once, for Storybook
+pnpm deploy:storybook
+```
+
+`vercel link` writes `.vercel/project.json`. Run `vercel link` again to switch the target.
+
+For Git deploys, set the Storybook project in the Vercel dashboard: build command `pnpm build-storybook`, output directory `storybook-static`.

@@ -174,6 +174,36 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
     },
   },
+  {
+    key: 'I1',
+    name: 'Cyan, Hot Dog = brand cyan',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.56 0.12 220), oklch(0.76 0.13 215))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+      '--color-hotdog': 'light-dark(oklch(0.56 0.12 220), oklch(0.76 0.13 215))',
+    },
+  },
+  {
+    key: 'I2',
+    name: 'Cyan, Hot Dog = lime',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.56 0.12 220), oklch(0.76 0.13 215))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+      '--color-hotdog': 'light-dark(oklch(0.55 0.16 130), oklch(0.82 0.19 128))',
+    },
+  },
+  {
+    key: 'I3',
+    name: 'Cyan, Hot Dog = deep emerald',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.56 0.12 220), oklch(0.76 0.13 215))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+      '--color-hotdog': 'light-dark(oklch(0.48 0.15 160), oklch(0.72 0.17 160))',
+    },
+  },
 ]
 
 const record = [

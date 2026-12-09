@@ -1,4 +1,4 @@
-import { expect, fn, waitFor } from 'storybook/test'
+import { expect, fn, mocked, waitFor } from 'storybook/test'
 import preview from '../../.storybook/preview'
 import { mockPhoto } from '@/handover'
 import { CameraCapture } from './CameraCapture'
@@ -7,7 +7,7 @@ const pdf = () => new File(['%PDF'], 'notes.pdf', { type: 'application/pdf' })
 
 const meta = preview.meta({
   component: CameraCapture,
-  args: { onSend: fn() },
+  args: { onSend: fn(async () => {}) },
   globals: { viewport: { value: 'mobile' } },
 })
 
@@ -58,5 +58,58 @@ export const SendsThePhoto = meta.story({
     await expect(args.onSend).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'phone-photo.png' }),
     )
+  },
+})
+
+const lostConnection = () => new Error('Connection to the desktop was lost')
+
+export const Sending = meta.story({
+  args: { onSend: fn(() => new Promise<void>(() => {})) },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.upload(canvas.getByLabelText('Camera'), mockPhoto())
+    await userEvent.click(await canvas.findByRole('button', { name: 'Send to desktop' }))
+    await expect(await canvas.findByRole('button', { name: 'Sending…' })).toBeDisabled()
+    await expect(canvas.getByRole('button', { name: 'Retake' })).toBeDisabled()
+  },
+})
+
+export const Sent = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.upload(canvas.getByLabelText('Camera'), mockPhoto())
+    await userEvent.click(await canvas.findByRole('button', { name: 'Send to desktop' }))
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Photo sent')
+    await expect(canvas.queryByRole('button')).toBeNull()
+  },
+})
+
+export const SendError = meta.story({
+  name: 'Send error',
+  args: { onSend: fn(() => Promise.reject(lostConnection())) },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.upload(canvas.getByLabelText('Camera'), mockPhoto())
+    await userEvent.click(await canvas.findByRole('button', { name: 'Send to desktop' }))
+    await expect(await canvas.findByRole('alert')).toHaveTextContent('The photo was not sent')
+    await expect(canvas.getByRole('button', { name: 'Try again' })).toBeEnabled()
+    await expect(args.onSend).toHaveBeenCalledTimes(1)
+  },
+})
+
+// Test only: hidden from the sidebar and docs.
+export const RetryAfterError = meta.story({
+  tags: ['!dev', '!autodocs'],
+  // The first send fails. The retry succeeds.
+  args: { onSend: fn(async () => {}) },
+  beforeEach: ({ args }) => {
+    let calls = 0
+    mocked(args.onSend).mockImplementation(() =>
+      ++calls === 1 ? Promise.reject(lostConnection()) : Promise.resolve(),
+    )
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.upload(canvas.getByLabelText('Camera'), mockPhoto())
+    await userEvent.click(await canvas.findByRole('button', { name: 'Send to desktop' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Try again' }))
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Photo sent')
+    await expect(args.onSend).toHaveBeenCalledTimes(2)
   },
 })

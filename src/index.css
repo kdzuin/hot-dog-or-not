@@ -25,15 +25,30 @@
   --color-accent-fg: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
   --color-backdrop: light-dark(oklch(0 0 0 / 0.4), oklch(0 0 0 / 0.6));
 
+  /* Brand: only for expressive elements, never for semantics */
+  --color-brand: light-dark(oklch(0.56 0.12 220), oklch(0.76 0.13 215));
+  --color-brand-fg: light-dark(oklch(1 0 0), oklch(0.15 0 0));
+
   /* Actions */
   --color-danger: light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25));
   --color-danger-fg: light-dark(oklch(1 0 0), oklch(0.145 0 0));
 
   /* Semantics: each one has its own token, so each can change alone */
-  --color-hotdog: light-dark(oklch(0.52 0.14 155), oklch(0.75 0.15 155));
+  --color-hotdog: light-dark(oklch(0.48 0.15 160), oklch(0.72 0.17 160));
   --color-nothotdog: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
   --color-warning: light-dark(oklch(0.5 0.13 70), oklch(0.8 0.15 80));
   --color-error: light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25));
+}
+
+/* Dotted surface: brand dots in the lower third, fading toward 11 o'clock.
+   The surface color stays plain; only the dots fade.
+   TODO(i18n): the angle is physical; mirror it for RTL. */
+:root {
+  --dots-size: 2.4px;
+  --dots-gap: 20px;
+  --dots-strength: 22%;
+  --dots-angle: 330deg;
+  --dots-reach: 33%;
 }
 
 @layer base {
@@ -52,6 +67,21 @@
 
   body {
     @apply bg-surface text-foreground antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklch, var(--color-brand) var(--dots-strength), transparent) var(--dots-size),
+      transparent calc(var(--dots-size) + 0.5px)
+    );
+    background-size: var(--dots-gap) var(--dots-gap);
+    mask-image: linear-gradient(var(--dots-angle), black, transparent var(--dots-reach));
   }
 
   /* Base UI: keeps popups above page content */

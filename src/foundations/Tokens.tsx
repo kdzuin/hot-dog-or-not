@@ -4,10 +4,10 @@ const groups = {
   Neutrals: ['surface', 'panel', 'foreground', 'muted', 'border', 'accent', 'accent-fg'],
   Brand: ['brand', 'brand-fg'],
   Actions: ['danger', 'danger-fg'],
-  Semantics: ['hotdog', 'nothotdog', 'warning', 'error'],
+  Semantics: ['hotdog', 'nothotdog', 'low-confidence', 'error'],
 } as const
 
-type Section = 'colors' | 'typography' | 'shape' | 'semantics'
+type Section = 'colors' | 'typography' | 'shape' | 'semantics' | 'surface'
 
 function Colors() {
   return (
@@ -61,7 +61,7 @@ function Shape() {
       ))}
       <div className="flex flex-col justify-center gap-2 text-sm">
         <div className="h-2 w-4 bg-foreground" aria-hidden />
-        <code>--spacing: 0.27rem</code>
+        <code>--spacing</code>
       </div>
     </div>
   )
@@ -78,7 +78,7 @@ function Semantics() {
         <CircleX aria-hidden className="size-7" />
         Not Hot Dog
       </p>
-      <span className="inline-flex w-fit items-center gap-1 rounded-full border border-warning/35 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+      <span className="inline-flex w-fit items-center gap-1 rounded-full border border-low-confidence/35 bg-low-confidence/10 px-2 py-0.5 text-xs font-medium text-low-confidence">
         <TriangleAlert aria-hidden className="size-3" />
         Low Confidence
       </span>
@@ -89,7 +89,34 @@ function Semantics() {
   )
 }
 
-const sections = { colors: Colors, typography: Typography, shape: Shape, semantics: Semantics }
+const dotTokens = ['--dots-size', '--dots-gap', '--dots-strength', '--dots-angle', '--dots-reach']
+
+/** The dots come from `body::before`; this section only gives them room to show. */
+function Surface() {
+  return (
+    <div className="flex min-h-[80vh] flex-col gap-3">
+      <h2 className="text-sm font-semibold">Dotted surface</h2>
+      <p className="max-w-prose text-sm text-muted">
+        Brand dots in the lower third of the viewport. The surface color stays plain.
+      </p>
+      <ul className="flex flex-col gap-1 text-sm">
+        {dotTokens.map((name) => (
+          <li key={name}>
+            <code>{name}</code>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const sections = {
+  colors: Colors,
+  typography: Typography,
+  shape: Shape,
+  semantics: Semantics,
+  surface: Surface,
+}
 
 /** Shows the design tokens of `src/index.css`. Storybook only. */
 export function Tokens({ section }: { section: Section }) {

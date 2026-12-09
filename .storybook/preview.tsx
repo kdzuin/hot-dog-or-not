@@ -26,6 +26,12 @@ export default definePreview({
     },
   ],
   parameters: {
+    viewport: {
+      options: {
+        mobile: { name: 'Mobile', styles: { width: '390px', height: '844px' }, type: 'mobile' },
+        desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' }, type: 'desktop' },
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

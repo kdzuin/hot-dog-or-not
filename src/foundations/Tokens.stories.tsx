@@ -24,3 +24,23 @@ export const Semantics = meta.story({
     await expect(canvas.getByRole('alert')).toHaveTextContent('Error')
   },
 })
+
+export const Surface = meta.story({
+  args: { section: 'surface' },
+  parameters: { layout: 'fullscreen' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('--dots-reach')).toBeVisible()
+  },
+})
+
+export const SurfaceMobile = meta.story({
+  ...Surface.input,
+  name: 'Surface (mobile)',
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+})
+
+export const SurfaceDesktop = meta.story({
+  ...Surface.input,
+  name: 'Surface (desktop)',
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+})

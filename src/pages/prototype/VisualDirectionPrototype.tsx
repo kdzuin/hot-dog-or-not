@@ -322,16 +322,33 @@ export function VisualDirectionPrototype() {
   return (
     <>
       <div
-        className="-mx-4 bg-surface px-4 py-6 pb-20 text-foreground"
-        style={
-          {
-            ...current.tokens,
-            // Slight brand gradient; invalid (so no gradient) when no --color-brand
-            backgroundImage:
-              'radial-gradient(120% 50% at 50% 0%, color-mix(in oklch, var(--color-brand) 10%, transparent), transparent 70%)',
-          } as CSSProperties
-        }
+        className="relative isolate -mx-4 overflow-hidden bg-surface px-4 py-6 pb-20 text-foreground"
+        style={current.tokens as CSSProperties}
       >
+        {'--color-brand' in current.tokens && (
+          <>
+            {/* Soft brand tint from the end-end (bottom-right) corner */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 -z-10"
+              style={{
+                backgroundImage:
+                  'radial-gradient(90% 70% at 100% 100%, color-mix(in oklch, var(--color-brand) 12%, transparent), transparent 70%)',
+              }}
+            />
+            {/* Dot pattern that fades out diagonally from the same corner */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 -z-10"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle, color-mix(in oklch, var(--color-brand) 45%, transparent) 1.2px, transparent 1.6px)',
+                backgroundSize: '14px 14px',
+                maskImage: 'linear-gradient(to top left, black, transparent 55%)',
+              }}
+            />
+          </>
+        )}
         <Screen brand={'--color-brand' in current.tokens} />
       </div>
       <PrototypeSwitcher variants={variants} />

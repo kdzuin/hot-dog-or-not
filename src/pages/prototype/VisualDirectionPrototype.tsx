@@ -88,7 +88,7 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-accent': 'light-dark(oklch(0.205 0 0), oklch(0.922 0 0))',
       '--color-accent-fg': 'light-dark(oklch(0.985 0 0), oklch(0.205 0 0))',
       '--color-hotdog': 'light-dark(oklch(0.52 0.14 155), oklch(0.75 0.15 155))',
-      '--color-nothotdog': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
+      '--color-nothotdog': 'light-dark(oklch(0.556 0 0), oklch(0.708 0 0))',
       '--color-warning': 'light-dark(oklch(0.55 0.14 70), oklch(0.8 0.15 80))',
       '--color-danger': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
     },

@@ -335,7 +335,7 @@ export function VisualDirectionPrototype() {
                 backgroundImage:
                   'radial-gradient(circle, color-mix(in oklch, var(--color-brand) 22%, transparent) 2.4px, transparent 2.9px)',
                 backgroundSize: '20px 20px',
-                maskImage: 'linear-gradient(to top left, black, transparent 55%)',
+                maskImage: 'linear-gradient(330deg, black, transparent 55%)',
               }}
             />
           </>

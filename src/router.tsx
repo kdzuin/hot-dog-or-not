@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
-import { Details } from './pages/Details'
-import { Home } from './pages/Home'
+import { AuditLog } from './pages/AuditLog'
+import { History } from './pages/History'
+import { Inspect } from './pages/Inspect'
 import { Layout } from './pages/Layout'
 import { NotFound } from './pages/NotFound'
 
@@ -8,8 +9,9 @@ export const router = createBrowserRouter([
   {
     Component: Layout,
     children: [
-      { index: true, Component: Home },
-      { path: 'details', Component: Details },
+      { index: true, Component: Inspect },
+      { path: 'history', Component: History },
+      { path: 'audit-log', Component: AuditLog },
       { path: '*', Component: NotFound },
     ],
   },

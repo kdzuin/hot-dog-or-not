@@ -44,7 +44,7 @@ export function Modal({ title, description, trigger, children, ...props }: Modal
               'p-1',
               'rounded-md',
               'text-muted',
-              'hover:bg-fg/5 cursor-pointer',
+              'cursor-pointer hover:bg-foreground/5',
             )}
           >
             <X className="size-4" />

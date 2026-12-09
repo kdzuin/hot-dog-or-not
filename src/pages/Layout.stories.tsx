@@ -1,6 +1,6 @@
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { expect, screen, waitFor } from 'storybook/test'
+import { expect, screen, waitFor, within } from 'storybook/test'
 import preview from '../../.storybook/preview'
 import { AuditLog } from './AuditLog'
 import { History } from './History'
@@ -67,6 +67,7 @@ export const MobileDrawerOpen = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Open navigation' }))
     const dialog = await screen.findByRole('dialog', { name: 'Hot Dog Inspection' })
     await waitFor(() => expect(dialog).toBeVisible())
+    await expect(within(dialog).getByRole('button', { name: 'Settings' })).toBeVisible()
   },
 })
 

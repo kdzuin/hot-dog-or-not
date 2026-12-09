@@ -27,12 +27,12 @@ export function Drawer({ title, trigger, children, ...props }: DrawerProps) {
         <Dialog.Popup
           className={cn(
             'fixed inset-y-0 left-0 z-50 flex flex-col',
-            'w-[min(18rem,calc(100vw-3rem))] overflow-y-auto p-4',
+            'w-[min(18rem,calc(100vw-3rem))] overflow-y-auto px-2 py-4',
             'border-r border-border bg-panel shadow-xl',
             'transition-transform data-ending-style:-translate-x-full data-starting-style:-translate-x-full',
           )}
         >
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between px-2">
             <Dialog.Title className="text-base font-semibold">{title}</Dialog.Title>
             <Dialog.Close
               aria-label="Close"

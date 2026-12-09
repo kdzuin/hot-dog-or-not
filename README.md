@@ -4,6 +4,8 @@ An Operator submits an Image. The Classifier decides if the Image shows a hot do
 
 React, TypeScript, Vite, Tailwind v4, Base UI, React Router, Storybook.
 
+Live: [app](https://hot-dog-or-not-steel.vercel.app) · [Storybook](https://hot-dog-or-not-storybook.vercel.app)
+
 ## Develop
 
 ```sh

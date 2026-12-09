@@ -13,6 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
+    "deploy:app": "vercel link --yes --project hot-dog-or-not && vercel deploy --prod",
+    "deploy:storybook": "vercel link --yes --project hot-dog-or-not-storybook && vercel deploy --prod --local-config vercel.storybook.json",
     "prepare": "husky"
   },
   "dependencies": {

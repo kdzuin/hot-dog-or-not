@@ -85,7 +85,7 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
         </p>
       )}
       {/* On a phone the actions stay at the bottom edge, in reach of the thumb. */}
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-3 bg-surface py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 mt-auto flex flex-col gap-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {photo ? (
           <>
             {failed ? (

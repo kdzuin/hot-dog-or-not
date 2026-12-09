@@ -1,4 +1,4 @@
-import { Check, LoaderCircle, Smartphone } from 'lucide-react'
+import { Check, Smartphone } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import type { HandoverState } from '@/handover'
 import { cn } from '@/lib/cn'
@@ -53,8 +53,7 @@ export function HandoverPanel({ state, onOpen, onCancel, className }: HandoverPa
     <div className={cn('flex flex-col items-center gap-4 text-center', className)}>
       <HandoverQr url={state.url} />
       <p className="font-mono text-sm break-all text-muted">{state.url}</p>
-      <p role="status" className="flex items-center gap-2">
-        <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+      <p role="status">
         {state.status === 'waiting'
           ? 'Scan the code with your phone. Waiting for the phone…'
           : 'Phone connected. Waiting for the photo…'}

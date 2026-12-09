@@ -5,6 +5,7 @@ import { ImageUpload } from '@/components/ImageUpload'
 import { InspectionOutcome } from '@/components/InspectionOutcome'
 import { Modal } from '@/components/Modal'
 import { useHandover } from '@/handover'
+import { inspectionHistory, MOCK_OPERATOR } from '@/history'
 import { useInspection } from '@/inspection'
 import { validateImage } from '@/lib/validateImage'
 
@@ -34,6 +35,12 @@ export function Inspect() {
   })
   const { subscribe } = handover
   useEffect(() => subscribe(onHandoverChange), [subscribe])
+
+  // Each new Verdict goes into the History.
+  const record = inspection.state.status === 'verdict' ? inspection.state.record : undefined
+  useEffect(() => {
+    if (record) inspectionHistory.append({ ...record, operator: MOCK_OPERATOR })
+  }, [record])
 
   const { status } = inspection.state
   const choosing = status === 'idle' || status === 'selected'

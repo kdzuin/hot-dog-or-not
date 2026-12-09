@@ -3,6 +3,7 @@
 // The question is the tokens, so every variant renders the same mock screen.
 // Only the tokens change: palette, type, radius, and density (Tailwind `--spacing`).
 // Toggle the theme with the ThemeSwitch in the nav to judge light and dark.
+import '@fontsource-variable/inter'
 import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
 import { Camera, QrCode, Upload } from 'lucide-react'
@@ -70,6 +71,26 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-nothotdog': 'light-dark(oklch(0.42 0.02 60), oklch(0.8 0.02 80))',
     },
   },
+  {
+    key: 'D',
+    name: 'Monochrome: Inter, shadcn-like, roomy like C',
+    tokens: {
+      '--spacing': '0.27rem',
+      '--radius-lg': '0.625rem',
+      '--font-sans': '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+      '--font-display': '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+      '--panel-shadow': '0 1px 2px 0 oklch(0 0 0 / 0.05)',
+      '--color-surface': 'light-dark(oklch(1 0 0), oklch(0.145 0 0))',
+      '--color-panel': 'light-dark(oklch(1 0 0), oklch(0.205 0 0))',
+      '--color-foreground': 'light-dark(oklch(0.145 0 0), oklch(0.985 0 0))',
+      '--color-muted': 'light-dark(oklch(0.556 0 0), oklch(0.708 0 0))',
+      '--color-border': 'light-dark(oklch(0.922 0 0), oklch(1 0 0 / 0.12))',
+      '--color-accent': 'light-dark(oklch(0.205 0 0), oklch(0.922 0 0))',
+      '--color-accent-fg': 'light-dark(oklch(0.985 0 0), oklch(0.205 0 0))',
+      '--color-hotdog': 'light-dark(oklch(0.145 0 0), oklch(0.985 0 0))',
+      '--color-nothotdog': 'light-dark(oklch(0.145 0 0), oklch(0.985 0 0))',
+    },
+  },
 ]
 
 const record = [
@@ -83,7 +104,7 @@ function Verdict({ hotDog, confidence }: { hotDog: boolean; confidence: number }
   return (
     <section
       aria-label="Verdict"
-      className="rounded-lg border border-border bg-(--color-panel) p-6"
+      className="rounded-lg border border-border bg-(--color-panel) p-6 shadow-(--panel-shadow)"
     >
       <p className="text-xs tracking-widest text-muted uppercase">Verdict</p>
       <p
@@ -125,7 +146,7 @@ function Screen() {
           <h1 className="font-(family-name:--font-display) text-2xl font-semibold">
             New Inspection
           </h1>
-          <div className="flex flex-col items-center gap-3 rounded-lg border-2 border-dashed border-border bg-(--color-panel) p-8 text-center text-sm text-muted">
+          <div className="flex flex-col items-center gap-3 rounded-lg border-2 border-dashed border-border bg-(--color-panel) p-8 text-center text-sm text-muted shadow-(--panel-shadow)">
             <Upload aria-hidden className="size-6" />
             Drop an Image here, or choose a file. JPEG or PNG, up to 10 MB.
           </div>
@@ -149,7 +170,7 @@ function Screen() {
           <Verdict hotDog={false} confidence={71} />
           <section
             aria-label="Inspection record"
-            className="rounded-lg border border-border bg-(--color-panel)"
+            className="rounded-lg border border-border bg-(--color-panel) shadow-(--panel-shadow)"
           >
             <h2 className="border-b border-border px-4 py-2 text-sm font-semibold">
               Inspection record

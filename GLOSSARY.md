@@ -18,4 +18,6 @@
 
 **Handover**: Moving an Inspection from a desktop to a phone camera by a QR code.
 
+**Verification**: A check by a third party, such as a client or an auditor, that an Inspection record with a given Inspection ID is genuine. It shows the record or "not found".
+
 _Avoid_: "analysis" for Inspection; "result" for both Verdict and Error; "prediction" or "label" for Verdict.

@@ -39,7 +39,7 @@ export function Layout({ items = navItems }: LayoutProps) {
           <AppNav items={items} onNavigate={() => setDrawerOpen(false)} />
         </Drawer>
         <p className="font-semibold">{BRAND}</p>
-        <ThemeSwitch className="ml-auto" />
+        <ThemeSwitch variant="menu" className="ml-auto" />
       </header>
 
       <ViewTransition>

@@ -19,14 +19,14 @@ export function Drawer({ title, trigger, children, ...props }: DrawerProps) {
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            'fixed inset-0',
+            'fixed inset-0 z-50',
             'bg-backdrop',
             'transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0',
           )}
         />
         <Dialog.Popup
           className={cn(
-            'fixed inset-y-0 left-0 flex flex-col',
+            'fixed inset-y-0 left-0 z-50 flex flex-col',
             'w-[min(18rem,calc(100vw-3rem))] overflow-y-auto p-4',
             'border-r border-border bg-panel shadow-xl',
             'transition-transform data-ending-style:-translate-x-full data-starting-style:-translate-x-full',

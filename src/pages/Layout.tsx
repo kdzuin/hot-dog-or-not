@@ -19,13 +19,13 @@ export function Layout({ items = navItems }: LayoutProps) {
 
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-panel p-4 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-sidebar p-4 md:flex">
         <p className="mb-6 px-3 font-semibold">{BRAND}</p>
         <AppNav items={items} className="flex-1" />
         <ThemeSwitch />
       </aside>
 
-      <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-panel px-4 py-2 md:hidden">
+      <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-sidebar px-4 py-2 md:hidden">
         <Drawer
           title={BRAND}
           open={drawerOpen}

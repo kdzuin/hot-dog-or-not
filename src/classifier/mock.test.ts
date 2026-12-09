@@ -13,6 +13,10 @@ describe('parseMockConfig', () => {
     })
   })
 
+  it('uses the default latency for an empty value', () => {
+    expect(parseMockConfig(new URLSearchParams('latency=')).latencyMs).toBe(DEFAULT_LATENCY_MS)
+  })
+
   it('falls back to defaults for missing or invalid values', () => {
     expect(parseMockConfig(new URLSearchParams('verdict=maybe&latency=-5&fail=no'))).toEqual({
       verdict: undefined,
@@ -25,18 +29,18 @@ describe('parseMockConfig', () => {
 describe('createMockClassifier', () => {
   it('returns the forced Verdict', async () => {
     const classifier = createMockClassifier({ verdict: 'Hot Dog', latencyMs: 0 })
-    const result = await classifier.classify(image(3))
-    expect(result.verdict).toBe('Hot Dog')
-    expect(result.classifierVersion).toBe(classifier.version)
+    const classification = await classifier.classify(image(3))
+    expect(classification.verdict).toBe('Hot Dog')
+    expect(classification.classifierVersion).toBe(classifier.version)
   })
 
   it('always returns one of the two Verdicts with Confidence in 0..1', async () => {
     const classifier = createMockClassifier({ latencyMs: 0 })
     for (const size of [0, 1, 7, 42]) {
-      const result = await classifier.classify(image(size))
-      expect(VERDICTS).toContain(result.verdict)
-      expect(result.confidence).toBeGreaterThanOrEqual(0)
-      expect(result.confidence).toBeLessThanOrEqual(1)
+      const classification = await classifier.classify(image(size))
+      expect(VERDICTS).toContain(classification.verdict)
+      expect(classification.confidence).toBeGreaterThanOrEqual(0)
+      expect(classification.confidence).toBeLessThanOrEqual(1)
     }
   })
 
@@ -48,6 +52,14 @@ describe('createMockClassifier', () => {
   it('rejects with a failure Error when fail is set', async () => {
     const classifier = createMockClassifier({ fail: true, latencyMs: 0 })
     await expect(classifier.classify(image(1))).rejects.toMatchObject({ code: 'failure' })
+  })
+
+  it('rejects with an aborted Error when the signal is already aborted', async () => {
+    const pending = createMockClassifier({ latencyMs: 0 }).classify(image(1), {
+      signal: AbortSignal.abort(),
+    })
+    await expect(pending).rejects.toBeInstanceOf(ClassifierError)
+    await expect(pending).rejects.toMatchObject({ code: 'aborted' })
   })
 
   it('rejects with an aborted Error on cancel', async () => {

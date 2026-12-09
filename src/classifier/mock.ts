@@ -1,4 +1,10 @@
-import { ClassifierError, type Classifier, type Classification, type Verdict } from './types'
+import {
+  ClassifierError,
+  VERDICTS,
+  type Classifier,
+  type Classification,
+  type Verdict,
+} from './types'
 
 export const MOCK_CLASSIFIER_VERSION = 'mock-1.0.0'
 export const DEFAULT_LATENCY_MS = 1200
@@ -12,8 +18,8 @@ export interface MockClassifierConfig {
 }
 
 const VERDICT_PARAMS: Record<string, Verdict> = {
-  'hot-dog': 'Hot Dog',
-  'not-hot-dog': 'Not Hot Dog',
+  'hot-dog': VERDICTS[0],
+  'not-hot-dog': VERDICTS[1],
 }
 
 /**
@@ -22,25 +28,25 @@ const VERDICT_PARAMS: Record<string, Verdict> = {
  * Unknown or invalid values fall back to the defaults.
  */
 export function parseMockConfig(params: URLSearchParams): MockClassifierConfig {
-  const latency = Number(params.get('latency'))
+  const rawLatency = params.get('latency')
+  const latency = Number(rawLatency)
   const fail = params.get('fail')
   return {
     verdict: VERDICT_PARAMS[params.get('verdict') ?? ''],
     latencyMs:
-      params.has('latency') && Number.isFinite(latency) && latency >= 0
-        ? latency
-        : DEFAULT_LATENCY_MS,
+      rawLatency && Number.isFinite(latency) && latency >= 0 ? latency : DEFAULT_LATENCY_MS,
     fail: fail === '1' || fail === 'true',
   }
 }
 
 function wait(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
+    const aborted = () => new ClassifierError('aborted', 'The Inspection was cancelled.')
+    if (signal?.aborted) return reject(aborted())
     const abort = () => {
       clearTimeout(timer)
-      reject(new ClassifierError('aborted', 'The Inspection was cancelled.'))
+      reject(aborted())
     }
-    if (signal?.aborted) return abort()
     const timer = setTimeout(() => {
       signal?.removeEventListener('abort', abort)
       resolve()
@@ -61,7 +67,7 @@ export function createMockClassifier(config: Partial<MockClassifierConfig> = {})
       // Deterministic: the same Image always gets the same Verdict and Confidence.
       const seed = image.size
       return {
-        verdict: verdict ?? (seed % 2 === 0 ? 'Hot Dog' : 'Not Hot Dog'),
+        verdict: verdict ?? VERDICTS[seed % 2],
         confidence: 0.7 + (seed % 30) / 100,
         classifierVersion: MOCK_CLASSIFIER_VERSION,
       }

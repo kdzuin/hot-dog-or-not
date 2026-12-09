@@ -1,7 +1,7 @@
-/** The definitive result of an Inspection. There is no third value. */
-export type Verdict = 'Hot Dog' | 'Not Hot Dog'
+export const VERDICTS = ['Hot Dog', 'Not Hot Dog'] as const
 
-export const VERDICTS: readonly Verdict[] = ['Hot Dog', 'Not Hot Dog']
+/** The definitive result of an Inspection. There is no third value. */
+export type Verdict = (typeof VERDICTS)[number]
 
 /** What the Classifier returns for one Image. */
 export interface Classification {

@@ -6,7 +6,7 @@
 import '@fontsource-variable/inter'
 import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
-import { Camera, QrCode, Upload } from 'lucide-react'
+import { Camera, CircleCheck, CircleX, QrCode, TriangleAlert, Upload } from 'lucide-react'
 import { Button } from '@/components/Button'
 import { Input } from '@/components/Input'
 import { PrototypeSwitcher } from '@/components/PrototypeSwitcher'
@@ -87,8 +87,10 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-border': 'light-dark(oklch(0.922 0 0), oklch(1 0 0 / 0.12))',
       '--color-accent': 'light-dark(oklch(0.205 0 0), oklch(0.922 0 0))',
       '--color-accent-fg': 'light-dark(oklch(0.985 0 0), oklch(0.205 0 0))',
-      '--color-hotdog': 'light-dark(oklch(0.145 0 0), oklch(0.985 0 0))',
-      '--color-nothotdog': 'light-dark(oklch(0.145 0 0), oklch(0.985 0 0))',
+      '--color-hotdog': 'light-dark(oklch(0.52 0.14 155), oklch(0.75 0.15 155))',
+      '--color-nothotdog': 'light-dark(oklch(0.5 0.13 245), oklch(0.74 0.12 245))',
+      '--color-warning': 'light-dark(oklch(0.55 0.14 70), oklch(0.8 0.15 80))',
+      '--color-danger': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
     },
   },
 ]
@@ -101,24 +103,45 @@ const record = [
 ]
 
 function Verdict({ hotDog, confidence }: { hotDog: boolean; confidence: number }) {
+  const tone = hotDog ? 'var(--color-hotdog)' : 'var(--color-nothotdog)'
+  const Icon = hotDog ? CircleCheck : CircleX
+  const low = confidence < 80
   return (
     <section
       aria-label="Verdict"
       className="rounded-lg border border-border bg-(--color-panel) p-6 shadow-(--panel-shadow)"
     >
-      <p className="text-xs tracking-widest text-muted uppercase">Verdict</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs tracking-widest text-muted uppercase">Verdict</p>
+        {low && (
+          <span
+            className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
+            style={{
+              color: 'var(--color-warning, var(--color-muted))',
+              borderColor:
+                'color-mix(in oklch, var(--color-warning, var(--color-muted)) 35%, transparent)',
+              background:
+                'color-mix(in oklch, var(--color-warning, var(--color-muted)) 10%, transparent)',
+            }}
+          >
+            <TriangleAlert aria-hidden className="size-3" />
+            Low Confidence
+          </span>
+        )}
+      </div>
       <p
-        className="mt-2 font-(family-name:--font-display) text-4xl font-bold"
-        style={{ color: hotDog ? 'var(--color-hotdog)' : 'var(--color-nothotdog)' }}
+        className="mt-2 flex items-center gap-2 font-(family-name:--font-display) text-4xl font-bold"
+        style={{ color: tone }}
       >
+        <Icon aria-hidden className="size-8 shrink-0" />
         {hotDog ? 'Hot Dog' : 'Not Hot Dog'}
       </p>
       <div className="mt-4 flex items-center gap-3 text-sm">
         <span className="text-muted">Confidence</span>
         <div className="h-1.5 flex-1 rounded-full bg-border">
           <div
-            className="h-full rounded-full bg-foreground/60"
-            style={{ width: `${confidence}%` }}
+            className="h-full rounded-full"
+            style={{ width: `${confidence}%`, background: tone }}
           />
         </div>
         <span className="font-mono tabular-nums">{confidence}%</span>

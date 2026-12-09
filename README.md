@@ -23,14 +23,28 @@ pnpm build
 ```
 src/
   classifier/   Classifier interface (types.ts) and the mock (mock.ts)
-  inspection/   Inspection state machine (machine.ts) and the useInspection hook
+  inspection/   Inspection state machine, useInspection hook, Inspection record helpers
+  handover/     Handover state machine, relay interface, mock relay, useHandover hook
+  history/      History store interface, mock, useHistory hook
+  audit/        Audit Log interface, mock, useAuditEvents hook
+  verify/       RecordVerifier interface, Inspection ID check, mock
   components/   UI components, each with stories
-  pages/        Route pages: Layout, Home, Details, NotFound
+  pages/        Route pages and the nav items
   foundations/  Design token stories
-  lib/          cn() and theme helpers
+  lib/          cn(), theme, JSON download, and Image validation helpers
   router.tsx    Routes
   index.css     Design tokens. Each token holds its light and dark value.
 ```
+
+Routes:
+
+| Path                     | Page       | Purpose                                |
+| ------------------------ | ---------- | -------------------------------------- |
+| `/`                      | `Inspect`  | Submit an Image and get a Verdict.     |
+| `/history`               | `History`  | List past Inspections.                 |
+| `/audit-log`             | `AuditLog` | List Audit Log entries.                |
+| `/verify/:inspectionId?` | `Verify`   | Do a Verification of an Inspection ID. |
+| `/capture/:sessionId`    | `Capture`  | The phone side of a Handover.          |
 
 The flow of one Inspection:
 
@@ -42,15 +56,27 @@ The flow of one Inspection:
 
 The UI and the machine know only the `Classifier` interface. They do not know the mock.
 
-## Mock Classifier
+## Mocks
 
-The MVP uses a mock. It is deterministic: the same Image always gets the same Verdict. URL parameters control it:
+The MVP uses mocks behind each interface. The UI knows only the interfaces.
+
+| Interface           | Mock                   | Notes                                                       |
+| ------------------- | ---------------------- | ----------------------------------------------------------- |
+| `Classifier`        | `createMockClassifier` | Deterministic: the same Image always gets the same Verdict. |
+| `HandoverRelay`     | `createMockRelay`      | A fake phone connects, then sends a 1×1 PNG, on timers.     |
+| `InspectionHistory` | `createMockHistory`    | Seeded entries. New entries stay in memory.                 |
+| `AuditLog`          | `createMockAuditLog`   | Seeded events. Append only.                                 |
+| `RecordVerifier`    | `createMockVerifier`   | Knows the seed records only.                                |
+
+URL parameters control the Classifier mock on `/`:
 
 | Parameter                       | Effect                                       |
 | ------------------------------- | -------------------------------------------- |
 | `?verdict=hot-dog\|not-hot-dog` | Force the Verdict.                           |
 | `?latency=<ms>`                 | Set the delay. The default is 1200 ms.       |
 | `?fail=1`                       | Reject every Inspection with code `failure`. |
+
+On `/verify`, `?latency=<ms>` (default 600 ms) and `?fail=1` control the verifier mock.
 
 ## Replace the mock Classifier
 

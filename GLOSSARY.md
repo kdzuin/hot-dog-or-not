@@ -16,6 +16,12 @@
 
 **Inspection record**: The traceable record of one Inspection: Inspection ID, timestamp, Verdict, Confidence, Classifier version, and Image hash.
 
+**Inspection ID**: The unique ID (a UUID) of one Inspection. Verification uses it to find the Inspection record.
+
+**History**: The list of past Inspections, each with its Inspection record and Operator.
+
+**Audit Log**: The append-only list of Operator actions, such as "Verdict issued" or "Record exported". There is no edit and no delete.
+
 **Handover**: Moving an Inspection from a desktop to a phone camera by a QR code.
 
 **Verification**: A check by a third party, such as a client or an auditor, that an Inspection record with a given Inspection ID is genuine. It shows the record or "not found".

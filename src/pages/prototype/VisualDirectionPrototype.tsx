@@ -129,6 +129,51 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-brand-fg': 'light-dark(oklch(0.2 0.03 60), oklch(0.18 0.03 60))',
     },
   },
+  {
+    key: 'I',
+    name: 'D + Cyan brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.56 0.12 220), oklch(0.76 0.13 215))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
+  {
+    key: 'J',
+    name: 'D + Indigo brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.5 0.24 278), oklch(0.66 0.19 278))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
+  {
+    key: 'K',
+    name: 'D + Fuchsia brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.55 0.27 318), oklch(0.7 0.24 318))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
+  {
+    key: 'L',
+    name: 'D + Hot Pink brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.6 0.23 5), oklch(0.72 0.19 5))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
+  {
+    key: 'M',
+    name: 'D + Teal brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.53 0.1 190), oklch(0.74 0.12 188))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
 ]
 
 const record = [

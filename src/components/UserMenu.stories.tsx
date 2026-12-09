@@ -46,6 +46,8 @@ export const SelectsTheme = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Settings' }))
     await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Dark' }))
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'))
+    // The menu closes after the choice
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
   },
 })
 
@@ -54,5 +56,7 @@ export const LogsOut = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Settings' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Log out' }))
     await expect(args.onLogout).toHaveBeenCalledOnce()
+    // The menu closes after the choice
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
   },
 })

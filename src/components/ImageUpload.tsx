@@ -1,7 +1,7 @@
-import { ImageUp } from 'lucide-react'
+import { ImageOff, ImageUp } from 'lucide-react'
 import { useEffect, useEffectEvent, useId, useRef, useState, type DragEvent } from 'react'
 import { cn } from '@/lib/cn'
-import { formatBytes, IMAGE_ACCEPT, validateImage } from '@/lib/validateImage'
+import { formatBytes, IMAGE_ACCEPT, IMAGE_LIMITS, validateImage } from '@/lib/validateImage'
 import { Button } from './Button'
 
 export type ImageUploadProps = {
@@ -18,6 +18,8 @@ export function ImageUpload({ onSubmit, className }: ImageUploadProps) {
   const [selected, setSelected] = useState<{ file: File; url: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  // Chrome and Firefox cannot show HEIC, so a failed thumbnail falls back to an icon.
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const errorId = useId()
 
@@ -42,17 +44,25 @@ export function ImageUpload({ onSubmit, className }: ImageUploadProps) {
     take(pasted)
   })
 
-  // Paste works anywhere on the page while this view shows.
-  useEffect(() => {
-    window.addEventListener('paste', onPaste)
-    return () => window.removeEventListener('paste', onPaste)
-  }, [])
-
-  function onDrop(event: DragEvent) {
+  // A drop anywhere on the page takes the Image, so the browser never opens the file itself.
+  const onDrop = useEffectEvent((event: globalThis.DragEvent) => {
     event.preventDefault()
     setDragging(false)
-    take(event.dataTransfer.files[0])
-  }
+    take(event.dataTransfer?.files[0])
+  })
+
+  // Paste and drop work anywhere on the page while this view shows.
+  useEffect(() => {
+    const allowDrop = (event: globalThis.DragEvent) => event.preventDefault()
+    window.addEventListener('paste', onPaste)
+    window.addEventListener('dragover', allowDrop)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('paste', onPaste)
+      window.removeEventListener('dragover', allowDrop)
+      window.removeEventListener('drop', onDrop)
+    }
+  }, [])
 
   function choose() {
     inputRef.current?.click()
@@ -85,7 +95,16 @@ export function ImageUpload({ onSubmit, className }: ImageUploadProps) {
     return (
       <div className={cn('flex flex-col gap-3', className)}>
         <figure className="flex items-center gap-3 rounded-lg border border-border bg-panel p-3 shadow-panel">
-          <img src={selected.url} alt="" className="size-16 shrink-0 rounded-md object-cover" />
+          {brokenUrl === selected.url ? (
+            <ImageOff aria-hidden className="size-16 shrink-0 p-4 text-muted" />
+          ) : (
+            <img
+              src={selected.url}
+              alt=""
+              onError={() => setBrokenUrl(selected.url)}
+              className="size-16 shrink-0 rounded-md object-cover"
+            />
+          )}
           <figcaption className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-medium">{file.name}</span>
             <span className="text-sm text-muted">{formatBytes(file.size)}</span>
@@ -121,8 +140,10 @@ export function ImageUpload({ onSubmit, className }: ImageUploadProps) {
           event.preventDefault()
           setDragging(true)
         }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
+        onDragLeave={(event: DragEvent) => {
+          // Moving over a child also fires dragleave: keep the highlight then.
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+        }}
         role="group"
         aria-label="Image drop zone"
         data-dragging={dragging || undefined}
@@ -137,7 +158,7 @@ export function ImageUpload({ onSubmit, className }: ImageUploadProps) {
         <Button variant="brand" onClick={choose}>
           Choose Image
         </Button>
-        <p className="text-xs text-muted">JPEG, PNG, WebP, or HEIC. Up to 10 MB.</p>
+        <p className="text-xs text-muted">{IMAGE_LIMITS}</p>
       </div>
       <Button
         variant="brand"

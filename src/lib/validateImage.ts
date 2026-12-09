@@ -13,10 +13,16 @@ function hasAcceptedType(file: File) {
   return ACCEPTED_EXTENSIONS.some((extension) => name.endsWith(extension))
 }
 
-/** Returns an Error message for the Operator, or `null` when the Image is valid. */
+const TYPES_LABEL = 'JPEG, PNG, WebP, or HEIC'
+const MAX_LABEL = `${MAX_IMAGE_BYTES / (1024 * 1024)} MB`
+
+/** The limits in words, for the Operator. */
+export const IMAGE_LIMITS = `${TYPES_LABEL}. Up to ${MAX_LABEL}.`
+
+/** Returns a validation message for the Operator, or `null` when the Image is valid. */
 export function validateImage(file: File): string | null {
-  if (!hasAcceptedType(file)) return 'File type is not supported. Use JPEG, PNG, WebP, or HEIC'
-  if (file.size > MAX_IMAGE_BYTES) return 'File is larger than 10 MB'
+  if (!hasAcceptedType(file)) return `File type is not supported. Use ${TYPES_LABEL}`
+  if (file.size > MAX_IMAGE_BYTES) return `File is larger than ${MAX_LABEL}`
   return null
 }
 

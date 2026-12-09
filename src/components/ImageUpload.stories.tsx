@@ -1,5 +1,6 @@
 import { expect, fn, waitFor } from 'storybook/test'
 import preview from '../../.storybook/preview'
+import { MAX_IMAGE_BYTES } from '@/lib/validateImage'
 import { ImageUpload } from './ImageUpload'
 
 // A 1×1 PNG, so the preview thumbnail renders a real Image.
@@ -11,7 +12,8 @@ const PNG_BYTES = Uint8Array.from(
 )
 const hotDog = () => new File([PNG_BYTES], 'hot-dog.png', { type: 'image/png' })
 const tooLarge = () =>
-  new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'huge.jpg', { type: 'image/jpeg' })
+  new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'huge.jpg', { type: 'image/jpeg' })
+const heic = () => new File(['not decodable'], 'IMG_0001.HEIC', { type: '' })
 const pdf = () => new File(['%PDF'], 'notes.pdf', { type: 'application/pdf' })
 
 function drop(target: Element, file: File) {
@@ -105,5 +107,23 @@ export const ReplaceKeepsPreviewOnError = meta.story({
       expect(canvas.getByRole('alert')).toHaveTextContent('File is larger than 10 MB'),
     )
     await expect(canvas.getByText('hot-dog.png')).toBeVisible()
+  },
+})
+
+export const UndecodableThumbnail = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.upload(canvas.getByLabelText('Image file'), heic())
+    await expect(await canvas.findByText('IMG_0001.HEIC')).toBeVisible()
+    await waitFor(() => expect(canvasElement.querySelector('img')).toBeNull())
+  },
+})
+
+// Test only: hidden from the sidebar and docs.
+export const DropOnPreviewReplacesImage = meta.story({
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.upload(canvas.getByLabelText('Image file'), hotDog())
+    drop(await canvas.findByText('hot-dog.png'), heic())
+    await expect(await canvas.findByText('IMG_0001.HEIC')).toBeVisible()
   },
 })

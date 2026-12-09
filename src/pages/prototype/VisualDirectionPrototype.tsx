@@ -88,7 +88,7 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-accent': 'light-dark(oklch(0.205 0 0), oklch(0.922 0 0))',
       '--color-accent-fg': 'light-dark(oklch(0.985 0 0), oklch(0.205 0 0))',
       '--color-hotdog': 'light-dark(oklch(0.52 0.14 155), oklch(0.75 0.15 155))',
-      '--color-nothotdog': 'light-dark(oklch(0.5 0.13 245), oklch(0.74 0.12 245))',
+      '--color-nothotdog': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
       '--color-warning': 'light-dark(oklch(0.55 0.14 70), oklch(0.8 0.15 80))',
       '--color-danger': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
     },
@@ -102,10 +102,13 @@ const record = [
   ['Image hash', 'sha256:9f2c…a71e'],
 ]
 
+// Customisable: the Confidence below which the Verdict gets a Low Confidence badge
+const lowConfidenceThreshold = 80
+
 function Verdict({ hotDog, confidence }: { hotDog: boolean; confidence: number }) {
   const tone = hotDog ? 'var(--color-hotdog)' : 'var(--color-nothotdog)'
   const Icon = hotDog ? CircleCheck : CircleX
-  const low = confidence < 80
+  const low = confidence < lowConfidenceThreshold
   return (
     <section
       aria-label="Verdict"

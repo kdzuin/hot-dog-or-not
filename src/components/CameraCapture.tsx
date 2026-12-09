@@ -1,13 +1,14 @@
 import { Camera, CircleCheck, ImageOff, LoaderCircle, RotateCw, Send } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { createPhotoSender, type SendPhoto } from '@/handover'
+import { createImageSender, type SendImage } from '@/handover'
 import { cn } from '@/lib/cn'
 import { IMAGE_ACCEPT, validateImage } from '@/lib/validateImage'
 import { Button } from './Button'
 
 export type CameraCaptureProps = {
-  /** Sends the valid Image to the desktop. Reject to show an error with a retry. */
-  onSend: SendPhoto
+  /** Sends the valid Image to the desktop. Reject to show an error with a retry.
+   * Read once on mount: to change it, remount with a new `key`. */
+  onSend: SendImage
   className?: string
 }
 
@@ -21,7 +22,7 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
   const [error, setError] = useState<string | null>(null)
   const [broken, setBroken] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-  const [sender] = useState(() => createPhotoSender(onSend))
+  const [sender] = useState(() => createImageSender(onSend))
   const sendState = useSyncExternalStore(sender.subscribe, sender.getState)
 
   const previewUrl = photo?.url
@@ -58,7 +59,7 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
   }
 
   const sending = sendState.status === 'sending'
-  const failed = sendState.status === 'error'
+  const failed = sendState.status === 'failed'
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
@@ -83,43 +84,46 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
           The photo was not sent: {sendState.message}
         </p>
       )}
-      {photo ? (
-        <>
-          {failed ? (
-            <Button
-              variant="brand"
-              size="lg"
-              onClick={() => void sender.retry()}
-              start={<RotateCw aria-hidden />}
-            >
-              Try again
+      {/* On a phone the actions stay at the bottom edge, in reach of the thumb. */}
+      <div className="sticky bottom-0 mt-auto flex flex-col gap-3 bg-surface py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {photo ? (
+          <>
+            {failed ? (
+              <Button
+                variant="brand"
+                size="lg"
+                onClick={() => void sender.retry()}
+                start={<RotateCw aria-hidden />}
+              >
+                Try again
+              </Button>
+            ) : (
+              <Button
+                variant="brand"
+                size="lg"
+                disabled={sending}
+                onClick={() => void sender.send(photo.file)}
+                start={
+                  sending ? (
+                    <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
+                  ) : (
+                    <Send aria-hidden />
+                  )
+                }
+              >
+                {sending ? 'Sending…' : 'Send to desktop'}
+              </Button>
+            )}
+            <Button variant="secondary" size="lg" disabled={sending} onClick={open}>
+              Retake
             </Button>
-          ) : (
-            <Button
-              variant="brand"
-              size="lg"
-              disabled={sending}
-              onClick={() => void sender.send(photo.file)}
-              start={
-                sending ? (
-                  <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
-                ) : (
-                  <Send aria-hidden />
-                )
-              }
-            >
-              {sending ? 'Sending…' : 'Send to desktop'}
-            </Button>
-          )}
-          <Button variant="secondary" size="lg" disabled={sending} onClick={open}>
-            Retake
+          </>
+        ) : (
+          <Button variant="brand" size="lg" onClick={open} start={<Camera aria-hidden />}>
+            Take photo
           </Button>
-        </>
-      ) : (
-        <Button variant="brand" size="lg" onClick={open} start={<Camera aria-hidden />}>
-          Take photo
-        </Button>
-      )}
+        )}
+      </div>
       <input
         ref={inputRef}
         type="file"

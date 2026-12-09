@@ -1,9 +1,7 @@
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import { CameraCapture } from '@/components/CameraCapture'
 import { createMockSend } from '@/handover'
-
-// Prototype: the send is a mock. The first send fails, so the retry path shows.
-const sendPhoto = createMockSend({ delayMs: 1200, failTimes: 1 })
 
 /**
  * The page the phone opens from the Handover QR code.
@@ -11,9 +9,11 @@ const sendPhoto = createMockSend({ delayMs: 1200, failTimes: 1 })
  */
 export function Capture() {
   const { sessionId } = useParams()
+  // Prototype: the send is a mock. On each visit the first send fails, so the retry path shows.
+  const [sendImage] = useState(() => createMockSend({ delayMs: 1200, failTimes: 1 }))
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-sm flex-col gap-4 pb-[env(safe-area-inset-bottom)]">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Take a photo</h1>
         <p className="text-sm text-muted">
@@ -21,7 +21,7 @@ export function Capture() {
           <span className="font-mono">Session {sessionId}</span>
         </p>
       </header>
-      <CameraCapture onSend={sendPhoto} className="flex-1" />
+      <CameraCapture onSend={sendImage} className="flex-1" />
     </div>
   )
 }

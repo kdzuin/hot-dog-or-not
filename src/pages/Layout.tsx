@@ -1,5 +1,5 @@
 import { Menu } from 'lucide-react'
-import { useState, ViewTransition } from 'react'
+import { useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import { AppNav, type NavItem } from '@/components/AppNav'
 import { Button } from '@/components/Button'
@@ -42,11 +42,9 @@ export function Layout({ items = navItems }: LayoutProps) {
         <ThemeSwitch variant="menu" className="ml-auto" />
       </header>
 
-      <ViewTransition>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-          <Outlet />
-        </main>
-      </ViewTransition>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+        <Outlet />
+      </main>
       <ScrollRestoration />
     </div>
   )

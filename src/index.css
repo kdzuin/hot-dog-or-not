@@ -89,10 +89,3 @@
     isolation: isolate;
   }
 }
-
-/* View changes are instant: no cross-fade between pages */
-::view-transition-group(*),
-::view-transition-old(*),
-::view-transition-new(*) {
-  animation: none !important;
-}

@@ -1,24 +1,28 @@
-import { Camera, ImageOff, Send } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Camera, CircleCheck, ImageOff, LoaderCircle, RotateCw, Send } from 'lucide-react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPhotoSender, type SendPhoto } from '@/handover'
 import { cn } from '@/lib/cn'
 import { IMAGE_ACCEPT, validateImage } from '@/lib/validateImage'
 import { Button } from './Button'
 
 export type CameraCaptureProps = {
-  /** Called with the valid Image when the Operator sends it to the desktop. */
-  onSend: (image: File) => void
+  /** Sends the valid Image to the desktop. Reject to show an error with a retry. */
+  onSend: SendPhoto
   className?: string
 }
 
 /**
  * The phone side of Handover. "Take photo" opens the rear camera
  * (`capture="environment"`), then the Operator checks the photo and sends it.
+ * A failed send shows an error with "Try again".
  */
 export function CameraCapture({ onSend, className }: CameraCaptureProps) {
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [broken, setBroken] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const [sender] = useState(() => createPhotoSender(onSend))
+  const sendState = useSyncExternalStore(sender.subscribe, sender.getState)
 
   const previewUrl = photo?.url
   useEffect(() => {
@@ -34,7 +38,27 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
     if (!message) setPhoto({ file, url: URL.createObjectURL(file) })
   }
 
-  const open = () => inputRef.current?.click()
+  const open = () => {
+    sender.reset()
+    inputRef.current?.click()
+  }
+
+  if (sendState.status === 'sent') {
+    return (
+      <div className={cn('flex flex-col items-center gap-3 py-8 text-center', className)}>
+        <CircleCheck aria-hidden className="size-16 text-brand" />
+        <p role="status" className="text-lg font-semibold">
+          Photo sent
+        </p>
+        <p className="text-sm text-muted">
+          Look at the desktop for the Inspection. You can close this page.
+        </p>
+      </div>
+    )
+  }
+
+  const sending = sendState.status === 'sending'
+  const failed = sendState.status === 'error'
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
@@ -54,17 +78,40 @@ export function CameraCapture({ onSend, className }: CameraCaptureProps) {
           {error}
         </p>
       )}
+      {failed && (
+        <p role="alert" className="text-sm text-error">
+          The photo was not sent: {sendState.message}
+        </p>
+      )}
       {photo ? (
         <>
-          <Button
-            variant="brand"
-            size="lg"
-            onClick={() => onSend(photo.file)}
-            start={<Send aria-hidden />}
-          >
-            Send to desktop
-          </Button>
-          <Button variant="secondary" size="lg" onClick={open}>
+          {failed ? (
+            <Button
+              variant="brand"
+              size="lg"
+              onClick={() => void sender.retry()}
+              start={<RotateCw aria-hidden />}
+            >
+              Try again
+            </Button>
+          ) : (
+            <Button
+              variant="brand"
+              size="lg"
+              disabled={sending}
+              onClick={() => void sender.send(photo.file)}
+              start={
+                sending ? (
+                  <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
+                ) : (
+                  <Send aria-hidden />
+                )
+              }
+            >
+              {sending ? 'Sending…' : 'Send to desktop'}
+            </Button>
+          )}
+          <Button variant="secondary" size="lg" disabled={sending} onClick={open}>
             Retake
           </Button>
         </>

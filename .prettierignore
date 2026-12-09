@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist
+storybook-static
+.agents
+.claude
+skills-lock.json

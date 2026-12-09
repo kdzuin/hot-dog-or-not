@@ -1,0 +1,25 @@
+{
+  "language_servers": ["!biome", "..."],
+  "languages": {
+    "CSS": {
+      "language_servers": [
+        "tailwindcss-intellisense-css",
+        "!vscode-css-language-server",
+        "!biome",
+        "..."
+      ],
+      "format_on_save": "on",
+      "formatter": "prettier"
+    },
+    "TypeScript": {
+      "language_servers": ["!biome", "..."],
+      "format_on_save": "on",
+      "formatter": "prettier"
+    },
+    "TSX": {
+      "language_servers": ["!biome", "..."],
+      "format_on_save": "on",
+      "formatter": "prettier"
+    }
+  }
+}

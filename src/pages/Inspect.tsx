@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import { auditLog } from '@/audit'
 import { Button } from '@/components/Button'
 import { HandoverPanel } from '@/components/HandoverPanel'
 import { ImageUpload } from '@/components/ImageUpload'
@@ -6,6 +7,7 @@ import { InspectionOutcome } from '@/components/InspectionOutcome'
 import { Modal } from '@/components/Modal'
 import { useHandover } from '@/handover'
 import { useInspection } from '@/inspection'
+import { downloadJson } from '@/lib/download'
 import { validateImage } from '@/lib/validateImage'
 
 const RECEIVED_PAUSE_MS = 1200
@@ -16,15 +18,30 @@ export function Inspect() {
   const [handoverOpen, setHandoverOpen] = useState(false)
 
   const inspect = (image: File) => {
+    auditLog.append({ action: 'Image selected' })
     inspection.select(image)
+    if (inspection.getState().status === 'selected')
+      auditLog.append({ action: 'Inspection started' })
     void inspection.start()
   }
+
+  // Log each Verdict and Error once.
+  const { state: inspectionState } = inspection
+  useEffect(() => {
+    if (inspectionState.status === 'verdict')
+      auditLog.append({
+        action: 'Verdict issued',
+        inspectionId: inspectionState.record.inspectionId,
+      })
+    if (inspectionState.status === 'error') auditLog.append({ action: 'Error' })
+  }, [inspectionState])
 
   // An Image from the phone starts the Inspection.
   // "Photo received" shows for a moment, then the Handover closes.
   const onHandoverChange = useEffectEvent(() => {
     const state = handover.getState()
     if (state.status !== 'received') return
+    auditLog.append({ action: 'Handover received' })
     // The phone checks the Image too. This guards against a relay that skips it.
     if (!validateImage(state.image)) inspect(state.image)
     setTimeout(() => {
@@ -57,7 +74,10 @@ export function Inspect() {
           >
             <HandoverPanel
               state={handover.state}
-              onOpen={handover.open}
+              onOpen={() => {
+                auditLog.append({ action: 'Handover started' })
+                handover.open()
+              }}
               onCancel={handover.cancel}
             />
           </Modal>
@@ -65,8 +85,19 @@ export function Inspect() {
       )}
       <InspectionOutcome
         state={inspection.state}
-        onRetry={() => void inspection.retry()}
+        onRetry={() => {
+          auditLog.append({ action: 'Inspection started' })
+          void inspection.retry()
+        }}
         onReset={inspection.reset}
+        onExport={(json, fileName) => {
+          if (inspectionState.status === 'verdict')
+            auditLog.append({
+              action: 'Record exported',
+              inspectionId: inspectionState.record.inspectionId,
+            })
+          downloadJson(json, fileName)
+        }}
       />
     </div>
   )

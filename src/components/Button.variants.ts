@@ -14,8 +14,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-accent text-accent-fg hover:bg-accent/90',
-        secondary: 'hover:bg-fg/5 border border-border bg-surface',
-        ghost: 'hover:bg-fg/5',
+        // Expressive actions only, such as the main call to action of a screen
+        brand:
+          'bg-brand bg-linear-to-b from-white/10 to-transparent text-brand-fg hover:bg-brand/90',
+        secondary: 'border border-border bg-surface hover:bg-foreground/5',
+        ghost: 'hover:bg-foreground/5',
         danger: 'bg-danger text-danger-fg hover:bg-danger/90',
       },
       size: { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6' },

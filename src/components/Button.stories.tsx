@@ -7,6 +7,8 @@ const meta = preview.meta({ component: Button, args: { children: 'Save changes',
 
 export const Primary = meta.story()
 
+export const Brand = meta.story({ args: { variant: 'brand', children: 'Choose Image' } })
+
 export const Secondary = meta.story({ args: { variant: 'secondary' } })
 export const Ghost = meta.story({ args: { variant: 'ghost' } })
 export const Danger = meta.story({ args: { variant: 'danger', children: 'Delete' } })

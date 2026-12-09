@@ -1,6 +1,6 @@
 import { expect, fn } from 'storybook/test'
 import preview from '../../.storybook/preview'
-import type { InspectionRecord } from '@/inspection'
+import { recordFileName, recordToJson, type InspectionRecord } from '@/inspection'
 import { VerdictRecord } from './VerdictRecord'
 
 const record: InspectionRecord = {
@@ -40,11 +40,12 @@ export const LowConfidence = meta.story({
 
 export const Mobile = meta.story({ globals: { viewport: { value: 'mobile' } } })
 
+// Test only: hidden from the sidebar and docs.
 export const ShowsTheInspectionRecord = meta.story({
   tags: ['!dev', '!autodocs'],
   play: async ({ canvas }) => {
     await expect(canvas.getByText(record.inspectionId)).toBeVisible()
-    await expect(canvas.getByText('mock-1.0.0')).toBeVisible()
+    await expect(canvas.getByText(record.classifierVersion)).toBeVisible()
     await expect(canvas.getByText(record.imageHash)).toBeVisible()
     await expect(canvas.getByRole('time')).toHaveAttribute('datetime', record.timestamp)
   },
@@ -55,9 +56,6 @@ export const ExportsJson = meta.story({
   tags: ['!dev', '!autodocs'],
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Export JSON' }))
-    await expect(args.onExport).toHaveBeenCalledWith(
-      JSON.stringify(record, null, 2),
-      `inspection-${record.inspectionId}.json`,
-    )
+    await expect(args.onExport).toHaveBeenCalledWith(recordToJson(record), recordFileName(record))
   },
 })

@@ -1,5 +1,5 @@
 import { CircleCheck, CircleX, Download, TriangleAlert } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import {
   formatConfidence,
   isLowConfidence,
@@ -23,7 +23,8 @@ function download(json: string, fileName: string) {
   link.href = url
   link.download = fileName
   link.click()
-  URL.revokeObjectURL(url)
+  // Revoke later: an immediate revoke can cancel the download in some browsers.
+  setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
 /**
@@ -36,11 +37,18 @@ export function VerdictRecord({ record, onExport = download, className }: Verdic
   const low = isLowConfidence(record.confidence)
   const VerdictIcon = hotDog ? CircleCheck : CircleX
 
-  const fields: [string, string, boolean?][] = [
-    ['Inspection ID', record.inspectionId, true],
-    ['Timestamp', new Date(record.timestamp).toLocaleString()],
-    ['Classifier version', record.classifierVersion, true],
-    ['Image hash (SHA-256)', record.imageHash, true],
+  const fields: { term: string; value: ReactNode; mono?: boolean }[] = [
+    { term: 'Inspection ID', value: record.inspectionId, mono: true },
+    {
+      term: 'Timestamp',
+      value: (
+        <time dateTime={record.timestamp}>
+          {new Date(record.timestamp).toLocaleString(undefined, { timeZoneName: 'short' })}
+        </time>
+      ),
+    },
+    { term: 'Classifier version', value: record.classifierVersion, mono: true },
+    { term: 'Image hash (SHA-256)', value: record.imageHash, mono: true },
   ]
 
   return (
@@ -77,11 +85,11 @@ export function VerdictRecord({ record, onExport = download, className }: Verdic
       </div>
 
       <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-        {fields.map(([term, value, mono]) => (
+        {fields.map(({ term, value, mono }) => (
           <div key={term} className="contents">
             <dt className="text-muted">{term}</dt>
             <dd className={cn('min-w-0 break-all', mono && 'font-mono text-xs leading-5')}>
-              {term === 'Timestamp' ? <time dateTime={record.timestamp}>{value}</time> : value}
+              {value}
             </dd>
           </div>
         ))}

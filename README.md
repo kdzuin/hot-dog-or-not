@@ -55,7 +55,7 @@ The MVP uses a mock. It is deterministic: the same Image always gets the same Ve
 1. Write a module that implements `Classifier` from `src/classifier/types.ts`:
 
    ```ts
-   import { ClassifierError, type Classifier } from '@/classifier'
+   import { ClassifierError, VERDICTS, type Classifier } from '@/classifier'
 
    export function createHttpClassifier(endpoint: string): Classifier {
      const version = 'http-1.0.0'
@@ -75,8 +75,13 @@ The MVP uses a mock. It is deterministic: the same Image always gets the same Ve
            throw new ClassifierError('failure', String(error))
          }
          if (!response.ok) throw new ClassifierError('failure', `HTTP ${response.status}`)
-         const { verdict, confidence } = await response.json()
-         return { verdict, confidence, classifierVersion: version }
+         const body: unknown = await response.json().catch(() => null)
+         const { verdict, confidence } = (body ?? {}) as Record<string, unknown>
+         const validVerdict = VERDICTS.find((v) => v === verdict)
+         if (!validVerdict || typeof confidence !== 'number' || confidence < 0 || confidence > 1) {
+           throw new ClassifierError('failure', 'The Classifier sent an invalid response.')
+         }
+         return { verdict: validVerdict, confidence, classifierVersion: version }
        },
      }
    }
@@ -98,18 +103,16 @@ Two Vercel projects deploy from this repo:
 | App       | `vercel.json`           | `dist`             |
 | Storybook | `vercel.storybook.json` | `storybook-static` |
 
-Vercel detects Vite for the app. `vercel.json` rewrites all paths to `index.html`, so client routes work on reload. Static files take priority over the rewrite, so the rewrite does not break Storybook.
+Vercel detects Vite for the app. `vercel.json` rewrites all paths to `index.html`, so client routes work on reload.
 
 Deploy from the CLI:
 
 ```sh
 vercel login
-vercel link --project hot-dog-or-not           # once, for the app
-pnpm deploy:app
-vercel link --project hot-dog-or-not-storybook # once, for Storybook
-pnpm deploy:storybook
+pnpm deploy:app        # links the hot-dog-or-not project, then deploys
+pnpm deploy:storybook  # links the hot-dog-or-not-storybook project, then deploys
 ```
 
-`vercel link` writes `.vercel/project.json`. Run `vercel link` again to switch the target.
+Each script runs `vercel link` first, so it always deploys to its own project. A CLI deploy with `--local-config vercel.storybook.json` does not read `vercel.json`.
 
-For Git deploys, set the Storybook project in the Vercel dashboard: build command `pnpm build-storybook`, output directory `storybook-static`.
+A Git deploy reads only `vercel.json`. For Git deploys of Storybook, set the same values as `vercel.storybook.json` in the Vercel dashboard: build command `pnpm build-storybook`, output directory `storybook-static`. The rewrite in `vercel.json` then also applies to Storybook. Static files take priority over the rewrite, so Storybook still works.

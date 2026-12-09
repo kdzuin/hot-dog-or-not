@@ -1,5 +1,4 @@
-import { useId, useState } from 'react'
-import { AUDIT_ACTIONS, type AuditAction, type AuditEventsState } from '@/audit'
+import type { AuditEventsState } from '@/audit'
 import { cn } from '@/lib/cn'
 
 export type AuditLogViewProps = {
@@ -7,20 +6,15 @@ export type AuditLogViewProps = {
   className?: string
 }
 
-const ALL = 'all'
-
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
 }
 
 /**
  * Shows the events of the Audit Log, read only, newest first.
- * A table on desktop, a list below `md`. The Operator can filter by action.
+ * A table on desktop, a list below `md`.
  */
 export function AuditLogView({ state, className }: AuditLogViewProps) {
-  const filterId = useId()
-  const [action, setAction] = useState<AuditAction | typeof ALL>(ALL)
-
   if (state.status === 'loading') {
     return (
       <p role="status" className={cn('text-muted', className)}>
@@ -36,30 +30,10 @@ export function AuditLogView({ state, className }: AuditLogViewProps) {
     )
   }
 
-  const events =
-    action === ALL ? state.events : state.events.filter((event) => event.action === action)
+  const { events } = state
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={filterId} className="text-sm font-medium">
-          Action
-        </label>
-        <select
-          id={filterId}
-          value={action}
-          onChange={(e) => setAction(e.target.value as AuditAction | typeof ALL)}
-          className="h-10 rounded-lg border border-border bg-transparent px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent md:w-64"
-        >
-          <option value={ALL}>All actions</option>
-          {AUDIT_ACTIONS.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
-      </div>
-
       {events.length === 0 ? (
         <p className="text-muted">No audit events.</p>
       ) : (

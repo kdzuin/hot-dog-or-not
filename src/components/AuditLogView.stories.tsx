@@ -23,14 +23,6 @@ export const Mobile = meta.story({
   },
 })
 
-export const FilterByAction = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.selectOptions(canvas.getByLabelText('Action'), 'Verdict issued')
-    await expect(canvas.getAllByRole('row')).toHaveLength(2)
-    await expect(canvas.getByRole('cell', { name: 'Verdict issued' })).toBeVisible()
-  },
-})
-
 export const Empty = meta.story({
   args: { state: { status: 'loaded', events: [] } },
   play: async ({ canvas }) => {

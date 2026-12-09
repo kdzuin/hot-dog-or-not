@@ -327,23 +327,14 @@ export function VisualDirectionPrototype() {
       >
         {'--color-brand' in current.tokens && (
           <>
-            {/* Soft brand tint from the end-end (bottom-right) corner */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10"
-              style={{
-                backgroundImage:
-                  'radial-gradient(90% 70% at 100% 100%, color-mix(in oklch, var(--color-brand) 12%, transparent), transparent 70%)',
-              }}
-            />
             {/* Dot pattern that fades out diagonally from the same corner */}
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 -z-10"
               style={{
                 backgroundImage:
-                  'radial-gradient(circle, color-mix(in oklch, var(--color-brand) 45%, transparent) 1.2px, transparent 1.6px)',
-                backgroundSize: '14px 14px',
+                  'radial-gradient(circle, color-mix(in oklch, var(--color-brand) 22%, transparent) 2.4px, transparent 2.9px)',
+                backgroundSize: '20px 20px',
                 maskImage: 'linear-gradient(to top left, black, transparent 55%)',
               }}
             />

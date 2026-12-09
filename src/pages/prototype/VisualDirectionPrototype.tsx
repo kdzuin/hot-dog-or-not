@@ -1,0 +1,194 @@
+// PROTOTYPE: throwaway. Ticket "Visual direction and design tokens".
+// Three token sets, switchable via `?variant=A|B|C` on /prototype/visual-direction.
+// The question is the tokens, so every variant renders the same mock screen.
+// Only the tokens change: palette, type, radius, and density (Tailwind `--spacing`).
+// Toggle the theme with the ThemeSwitch in the nav to judge light and dark.
+import type { CSSProperties } from 'react'
+import { useSearchParams } from 'react-router'
+import { Camera, QrCode, Upload } from 'lucide-react'
+import { Button } from '@/components/Button'
+import { Input } from '@/components/Input'
+import { PrototypeSwitcher } from '@/components/PrototypeSwitcher'
+
+type Tokens = Record<`--${string}`, string>
+
+const variants: { key: string; name: string; tokens: Tokens }[] = [
+  {
+    key: 'A',
+    name: 'Lab Instrument: cool slate, compact, mono data',
+    tokens: {
+      '--spacing': '0.21rem',
+      '--radius-lg': '0.125rem',
+      '--font-sans': 'ui-sans-serif, system-ui, "Segoe UI", sans-serif',
+      '--font-display': 'ui-sans-serif, system-ui, sans-serif',
+      '--color-surface': 'light-dark(oklch(0.985 0.003 240), oklch(0.17 0.01 240))',
+      '--color-panel': 'light-dark(oklch(1 0 0), oklch(0.21 0.012 240))',
+      '--color-foreground': 'light-dark(oklch(0.22 0.02 240), oklch(0.94 0.005 240))',
+      '--color-muted': 'light-dark(oklch(0.5 0.02 240), oklch(0.7 0.02 240))',
+      '--color-border': 'light-dark(oklch(0.88 0.01 240), oklch(0.32 0.015 240))',
+      '--color-accent': 'light-dark(oklch(0.5 0.11 200), oklch(0.62 0.11 200))',
+      '--color-accent-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0.01 240))',
+      '--color-hotdog': 'light-dark(oklch(0.55 0.16 50), oklch(0.75 0.15 60))',
+      '--color-nothotdog': 'light-dark(oklch(0.45 0.05 240), oklch(0.78 0.04 240))',
+    },
+  },
+  {
+    key: 'B',
+    name: 'Certification Authority: navy and paper, serif, stamp',
+    tokens: {
+      '--spacing': '0.25rem',
+      '--radius-lg': '0.375rem',
+      '--font-sans': 'ui-sans-serif, system-ui, sans-serif',
+      '--font-display': 'Charter, "Iowan Old Style", Georgia, ui-serif, serif',
+      '--color-surface': 'light-dark(oklch(0.975 0.008 85), oklch(0.18 0.025 260))',
+      '--color-panel': 'light-dark(oklch(0.995 0.004 85), oklch(0.22 0.03 260))',
+      '--color-foreground': 'light-dark(oklch(0.24 0.05 260), oklch(0.95 0.01 85))',
+      '--color-muted': 'light-dark(oklch(0.48 0.03 260), oklch(0.74 0.02 85))',
+      '--color-border': 'light-dark(oklch(0.87 0.015 85), oklch(0.34 0.03 260))',
+      '--color-accent': 'light-dark(oklch(0.33 0.1 260), oklch(0.72 0.1 255))',
+      '--color-accent-fg': 'light-dark(oklch(0.99 0.004 85), oklch(0.18 0.025 260))',
+      '--color-hotdog': 'light-dark(oklch(0.48 0.17 25), oklch(0.72 0.15 25))',
+      '--color-nothotdog': 'light-dark(oklch(0.33 0.1 260), oklch(0.78 0.08 255))',
+    },
+  },
+  {
+    key: 'C',
+    name: 'Brand Forward: mustard and ketchup, roomy, rounded',
+    tokens: {
+      '--spacing': '0.28rem',
+      '--radius-lg': '0.875rem',
+      '--font-sans': 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
+      '--font-display': 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
+      '--color-surface': 'light-dark(oklch(0.99 0.01 95), oklch(0.16 0.01 60))',
+      '--color-panel': 'light-dark(oklch(1 0 0), oklch(0.22 0.015 60))',
+      '--color-foreground': 'light-dark(oklch(0.2 0.02 60), oklch(0.96 0.01 95))',
+      '--color-muted': 'light-dark(oklch(0.48 0.03 60), oklch(0.74 0.03 80))',
+      '--color-border': 'light-dark(oklch(0.9 0.03 95), oklch(0.33 0.02 60))',
+      '--color-accent': 'light-dark(oklch(0.5 0.19 28), oklch(0.68 0.17 32))',
+      '--color-accent-fg': 'light-dark(oklch(1 0 0), oklch(0.16 0.01 60))',
+      '--color-hotdog': 'light-dark(oklch(0.5 0.19 28), oklch(0.72 0.16 35))',
+      '--color-nothotdog': 'light-dark(oklch(0.42 0.02 60), oklch(0.8 0.02 80))',
+    },
+  },
+]
+
+const record = [
+  ['Inspection ID', 'INS-2026-12-09-000417'],
+  ['Timestamp', '2026-12-09 14:32:07 UTC'],
+  ['Classifier version', 'hdc-mock 0.3.1'],
+  ['Image hash', 'sha256:9f2c…a71e'],
+]
+
+function Verdict({ hotDog, confidence }: { hotDog: boolean; confidence: number }) {
+  return (
+    <section
+      aria-label="Verdict"
+      className="rounded-lg border border-border bg-(--color-panel) p-6"
+    >
+      <p className="text-xs tracking-widest text-muted uppercase">Verdict</p>
+      <p
+        className="mt-2 font-(family-name:--font-display) text-4xl font-bold"
+        style={{ color: hotDog ? 'var(--color-hotdog)' : 'var(--color-nothotdog)' }}
+      >
+        {hotDog ? 'Hot Dog' : 'Not Hot Dog'}
+      </p>
+      <div className="mt-4 flex items-center gap-3 text-sm">
+        <span className="text-muted">Confidence</span>
+        <div className="h-1.5 flex-1 rounded-full bg-border">
+          <div
+            className="h-full rounded-full bg-foreground/60"
+            style={{ width: `${confidence}%` }}
+          />
+        </div>
+        <span className="font-mono tabular-nums">{confidence}%</span>
+      </div>
+    </section>
+  )
+}
+
+function Screen() {
+  return (
+    <div className="font-sans">
+      <header className="flex items-center gap-6 border-b border-border pb-4">
+        <span className="font-(family-name:--font-display) text-lg font-semibold">
+          Frankton Inspection &amp; Certification
+        </span>
+        <nav className="flex gap-4 text-sm">
+          <span className="font-semibold">Inspect</span>
+          <span className="text-muted">History</span>
+          <span className="text-muted">Audit Log</span>
+        </nav>
+      </header>
+
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <section className="flex flex-col gap-4">
+          <h1 className="font-(family-name:--font-display) text-2xl font-semibold">
+            New Inspection
+          </h1>
+          <div className="flex flex-col items-center gap-3 rounded-lg border-2 border-dashed border-border bg-(--color-panel) p-8 text-center text-sm text-muted">
+            <Upload aria-hidden className="size-6" />
+            Drop an Image here, or choose a file. JPEG or PNG, up to 10 MB.
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button start={<Upload />}>Choose Image</Button>
+            <Button variant="secondary" start={<Camera />}>
+              Use camera
+            </Button>
+            <Button variant="ghost" start={<QrCode />}>
+              Handover
+            </Button>
+          </div>
+          <Input label="Reference (optional)" placeholder="Batch or lot number" />
+          <div role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm">
+            <strong>Error:</strong> The file type is not supported. Use JPEG or PNG.
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <Verdict hotDog confidence={94} />
+          <Verdict hotDog={false} confidence={71} />
+          <section
+            aria-label="Inspection record"
+            className="rounded-lg border border-border bg-(--color-panel)"
+          >
+            <h2 className="border-b border-border px-4 py-2 text-sm font-semibold">
+              Inspection record
+            </h2>
+            <dl className="divide-y divide-border text-sm">
+              {record.map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 px-4 py-2">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="font-mono">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="flex gap-2 border-t border-border p-3">
+              <Button size="sm" variant="secondary">
+                Copy record
+              </Button>
+              <Button size="sm" variant="ghost">
+                New Inspection
+              </Button>
+            </div>
+          </section>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+export function VisualDirectionPrototype() {
+  const [params] = useSearchParams()
+  const current = variants.find((v) => v.key === params.get('variant')) ?? variants[0]
+  return (
+    <>
+      <div
+        className="-mx-4 bg-surface px-4 py-6 pb-20 text-foreground"
+        style={current.tokens as CSSProperties}
+      >
+        <Screen />
+      </div>
+      <PrototypeSwitcher variants={variants} />
+    </>
+  )
+}

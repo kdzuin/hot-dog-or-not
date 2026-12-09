@@ -10,8 +10,29 @@ import { Camera, CircleCheck, CircleX, QrCode, TriangleAlert, Upload } from 'luc
 import { Button } from '@/components/Button'
 import { Input } from '@/components/Input'
 import { PrototypeSwitcher } from '@/components/PrototypeSwitcher'
+import { cn } from '@/lib/cn'
 
 type Tokens = Record<`--${string}`, string>
+
+const dTokens: Tokens = {
+  '--spacing': '0.27rem',
+  '--radius-lg': '0.625rem',
+  '--font-sans': '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+  '--font-display': '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+  '--panel-shadow': '0 1px 2px 0 oklch(0 0 0 / 0.05)',
+  '--color-surface': 'light-dark(oklch(1 0 0), oklch(0.145 0 0))',
+  '--color-panel': 'light-dark(oklch(1 0 0), oklch(0.205 0 0))',
+  '--color-foreground': 'light-dark(oklch(0.145 0 0), oklch(0.985 0 0))',
+  '--color-muted': 'light-dark(oklch(0.556 0 0), oklch(0.708 0 0))',
+  '--color-border': 'light-dark(oklch(0.922 0 0), oklch(1 0 0 / 0.12))',
+  '--color-accent': 'light-dark(oklch(0.205 0 0), oklch(0.922 0 0))',
+  '--color-accent-fg': 'light-dark(oklch(0.985 0 0), oklch(0.205 0 0))',
+  '--color-hotdog': 'light-dark(oklch(0.52 0.14 155), oklch(0.75 0.15 155))',
+  '--color-nothotdog': 'light-dark(oklch(0.556 0 0), oklch(0.708 0 0))',
+  '--color-warning': 'light-dark(oklch(0.5 0.13 70), oklch(0.8 0.15 80))',
+  '--color-danger': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
+  '--color-error': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
+}
 
 const variants: { key: string; name: string; tokens: Tokens }[] = [
   {
@@ -71,27 +92,41 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-nothotdog': 'light-dark(oklch(0.42 0.02 60), oklch(0.8 0.02 80))',
     },
   },
+  { key: 'D', name: 'Monochrome: Inter, shadcn-like, roomy like C', tokens: dTokens },
   {
-    key: 'D',
-    name: 'Monochrome: Inter, shadcn-like, roomy like C',
+    key: 'E',
+    name: 'D + Violet brand accent',
     tokens: {
-      '--spacing': '0.27rem',
-      '--radius-lg': '0.625rem',
-      '--font-sans': '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
-      '--font-display': '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
-      '--panel-shadow': '0 1px 2px 0 oklch(0 0 0 / 0.05)',
-      '--color-surface': 'light-dark(oklch(1 0 0), oklch(0.145 0 0))',
-      '--color-panel': 'light-dark(oklch(1 0 0), oklch(0.205 0 0))',
-      '--color-foreground': 'light-dark(oklch(0.145 0 0), oklch(0.985 0 0))',
-      '--color-muted': 'light-dark(oklch(0.556 0 0), oklch(0.708 0 0))',
-      '--color-border': 'light-dark(oklch(0.922 0 0), oklch(1 0 0 / 0.12))',
-      '--color-accent': 'light-dark(oklch(0.205 0 0), oklch(0.922 0 0))',
-      '--color-accent-fg': 'light-dark(oklch(0.985 0 0), oklch(0.205 0 0))',
-      '--color-hotdog': 'light-dark(oklch(0.52 0.14 155), oklch(0.75 0.15 155))',
-      '--color-nothotdog': 'light-dark(oklch(0.556 0 0), oklch(0.708 0 0))',
-      '--color-warning': 'light-dark(oklch(0.55 0.14 70), oklch(0.8 0.15 80))',
-      '--color-danger': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
-      '--color-error': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.55 0.25 290), oklch(0.68 0.21 290))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
+  {
+    key: 'F',
+    name: 'D + Electric Blue brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.55 0.23 262), oklch(0.68 0.18 258))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
+  {
+    key: 'G',
+    name: 'D + Magenta brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.57 0.25 345), oklch(0.7 0.21 345))',
+      '--color-brand-fg': 'light-dark(oklch(1 0 0), oklch(0.15 0 0))',
+    },
+  },
+  {
+    key: 'H',
+    name: 'D + Mustard Orange brand accent',
+    tokens: {
+      ...dTokens,
+      '--color-brand': 'light-dark(oklch(0.72 0.17 60), oklch(0.76 0.16 65))',
+      '--color-brand-fg': 'light-dark(oklch(0.2 0.03 60), oklch(0.18 0.03 60))',
     },
   },
 ]
@@ -154,7 +189,7 @@ function Verdict({ hotDog, confidence }: { hotDog: boolean; confidence: number }
   )
 }
 
-function Screen() {
+function Screen({ brand }: { brand: boolean }) {
   return (
     <div className="font-sans">
       <header className="flex items-center gap-6 border-b border-border pb-4">
@@ -178,7 +213,15 @@ function Screen() {
             Drop an Image here, or choose a file. JPEG or PNG, up to 10 MB.
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button start={<Upload />}>Choose Image</Button>
+            <Button
+              start={<Upload />}
+              className={cn(
+                brand &&
+                  'bg-(--color-brand) bg-linear-to-b from-white/20 to-transparent text-(--color-brand-fg) shadow-md shadow-(color:--color-brand)/30 hover:bg-(--color-brand)/90',
+              )}
+            >
+              Choose Image
+            </Button>
             <Button variant="secondary" start={<Camera />}>
               Use camera
             </Button>
@@ -235,9 +278,16 @@ export function VisualDirectionPrototype() {
     <>
       <div
         className="-mx-4 bg-surface px-4 py-6 pb-20 text-foreground"
-        style={current.tokens as CSSProperties}
+        style={
+          {
+            ...current.tokens,
+            // Slight brand gradient; invalid (so no gradient) when no --color-brand
+            backgroundImage:
+              'radial-gradient(120% 50% at 50% 0%, color-mix(in oklch, var(--color-brand) 10%, transparent), transparent 70%)',
+          } as CSSProperties
+        }
       >
-        <Screen />
+        <Screen brand={'--color-brand' in current.tokens} />
       </div>
       <PrototypeSwitcher variants={variants} />
     </>

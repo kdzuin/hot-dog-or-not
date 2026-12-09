@@ -91,6 +91,7 @@ const variants: { key: string; name: string; tokens: Tokens }[] = [
       '--color-nothotdog': 'light-dark(oklch(0.556 0 0), oklch(0.708 0 0))',
       '--color-warning': 'light-dark(oklch(0.55 0.14 70), oklch(0.8 0.15 80))',
       '--color-danger': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
+      '--color-error': 'light-dark(oklch(0.55 0.21 27), oklch(0.7 0.18 25))',
     },
   },
 ]
@@ -186,7 +187,10 @@ function Screen() {
             </Button>
           </div>
           <Input label="Reference (optional)" placeholder="Batch or lot number" />
-          <div role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm">
+          <div
+            role="alert"
+            className="rounded-lg border border-(--color-error,var(--color-danger))/40 bg-(--color-error,var(--color-danger))/10 p-3 text-sm"
+          >
             <strong>Error:</strong> The file type is not supported. Use JPEG or PNG.
           </div>
         </section>

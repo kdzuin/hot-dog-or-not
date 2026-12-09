@@ -112,9 +112,7 @@ export function ImageUpload({ onSubmit, className }: ImageUploadProps) {
         </figure>
         {errorMessage}
         <div className="flex flex-wrap gap-2">
-          <Button variant="brand" onClick={() => onSubmit(file)}>
-            Submit
-          </Button>
+          <Button onClick={() => onSubmit(file)}>Submit</Button>
           <Button variant="secondary" onClick={choose}>
             Replace
           </Button>
@@ -155,18 +153,10 @@ export function ImageUpload({ onSubmit, className }: ImageUploadProps) {
       >
         <ImageUp aria-hidden className="size-8 text-muted" />
         <p className="text-sm">Drop an Image here, paste it, or</p>
-        <Button variant="brand" onClick={choose}>
-          Choose Image
-        </Button>
+        <Button onClick={choose}>Choose Image</Button>
         <p className="text-xs text-muted">{IMAGE_LIMITS}</p>
       </div>
-      <Button
-        variant="brand"
-        size="lg"
-        className="sm:hidden"
-        onClick={choose}
-        start={<ImageUp aria-hidden />}
-      >
+      <Button size="lg" className="sm:hidden" onClick={choose} start={<ImageUp aria-hidden />}>
         Choose photo
       </Button>
       {errorMessage}

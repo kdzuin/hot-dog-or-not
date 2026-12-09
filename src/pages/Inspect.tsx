@@ -2,26 +2,13 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { Button } from '@/components/Button'
 import { HandoverPanel } from '@/components/HandoverPanel'
 import { ImageUpload } from '@/components/ImageUpload'
+import { InspectionOutcome } from '@/components/InspectionOutcome'
 import { Modal } from '@/components/Modal'
 import { useHandover } from '@/handover'
-import { useInspection, type InspectionState } from '@/inspection'
+import { useInspection } from '@/inspection'
 import { validateImage } from '@/lib/validateImage'
 
 const RECEIVED_PAUSE_MS = 1200
-
-function inspectionStatusText(state: InspectionState): string | null {
-  switch (state.status) {
-    case 'idle':
-    case 'selected':
-      return null
-    case 'inspecting':
-      return `Inspecting ${state.image.name}…`
-    case 'verdict':
-      return `${state.record.verdict} (Confidence ${Math.round(state.record.confidence * 100)}%)`
-    case 'error':
-      return `Error: ${state.error.message}`
-  }
-}
 
 export function Inspect() {
   const inspection = useInspection()
@@ -48,25 +35,39 @@ export function Inspect() {
   const { subscribe } = handover
   useEffect(() => subscribe(onHandoverChange), [subscribe])
 
-  const status = inspectionStatusText(inspection.state)
+  const { status } = inspection.state
+  const choosing = status === 'idle' || status === 'selected'
 
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-2xl font-semibold">Inspect</h1>
-      <ImageUpload onSubmit={inspect} />
-      <Modal
-        title="Use phone camera"
-        description="Move this Inspection to your phone."
-        open={handoverOpen}
-        onOpenChange={(open) => {
-          setHandoverOpen(open)
-          if (!open) handover.cancel()
-        }}
-        trigger={<Button variant="secondary">Use phone camera</Button>}
-      >
-        <HandoverPanel state={handover.state} onOpen={handover.open} onCancel={handover.cancel} />
-      </Modal>
-      {status && <p role="status">{status}</p>}
+      {/* The input stays mounted while the Handover modal is open, so the modal can close itself. */}
+      {(choosing || handoverOpen) && (
+        <>
+          <ImageUpload onSubmit={inspect} />
+          <Modal
+            title="Use phone camera"
+            description="Move this Inspection to your phone."
+            open={handoverOpen}
+            onOpenChange={(open) => {
+              setHandoverOpen(open)
+              if (!open) handover.cancel()
+            }}
+            trigger={<Button variant="secondary">Use phone camera</Button>}
+          >
+            <HandoverPanel
+              state={handover.state}
+              onOpen={handover.open}
+              onCancel={handover.cancel}
+            />
+          </Modal>
+        </>
+      )}
+      <InspectionOutcome
+        state={inspection.state}
+        onRetry={() => void inspection.retry()}
+        onReset={inspection.reset}
+      />
     </div>
   )
 }

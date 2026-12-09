@@ -40,7 +40,7 @@ export function AppNav({ items, onNavigate, className }: AppNavProps) {
                   cn(
                     itemClass,
                     isActive
-                      ? 'bg-foreground/5 font-semibold'
+                      ? 'bg-foreground/10 font-semibold text-foreground'
                       : 'text-muted hover:bg-foreground/5 hover:text-foreground',
                   )
                 }

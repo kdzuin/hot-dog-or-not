@@ -7,7 +7,7 @@ import { Drawer } from '@/components/Drawer'
 import { ThemeSwitch } from '@/components/ThemeSwitch'
 import { navItems } from './navItems'
 
-const BRAND = 'Tessera Inspection'
+const BRAND = 'Hot Dog Inspection'
 
 export type LayoutProps = {
   /** Nav items. Defaults to the app's items. */
@@ -19,7 +19,7 @@ export function Layout({ items = navItems }: LayoutProps) {
 
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-sidebar p-4 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-sidebar p-4 shadow-sidebar md:flex">
         <p className="mb-6 px-3 font-semibold">{BRAND}</p>
         <AppNav items={items} className="flex-1" />
         <ThemeSwitch />
